@@ -4,6 +4,7 @@ import { fetchFuel, fetchRegions, rankLoads } from "./lib/api.js";
 import { DEFAULT_SETTINGS, ESTIMATES, defaultTrip, emptyLoad, todayISO } from "./lib/defaults.js";
 import { buildRankRequest, errorsByField, fixedCostTotal } from "./lib/request.js";
 import * as storage from "./lib/storage.js";
+import { validateSettings } from "./lib/validate.js";
 import Compare from "./screens/Compare.jsx";
 import Settings from "./screens/Settings.jsx";
 import styles from "./App.module.css";
@@ -39,7 +40,11 @@ export default function App() {
   const [fuel, setFuel] = useState(null);
   const [response, setResponse] = useState(null);
   const [rankedBody, setRankedBody] = useState(null);
+  // The target the shown results were ranked with, so the chart line matches the ✓/✗ badges.
+  const [rankedTarget, setRankedTarget] = useState(null);
   const [errors, setErrors] = useState({});
+  // Set once a rank is blocked by bad settings; from then on those errors update live.
+  const [showSettingsErrors, setShowSettingsErrors] = useState(false);
   const [serverError, setServerError] = useState("");
   const [busy, setBusy] = useState(false);
   const [rankCount, setRankCount] = useState(0);
@@ -71,9 +76,15 @@ export default function App() {
     const value = path.startsWith("advanced.") ? settings.advanced[path.slice(9)] : settings[path];
     return value === ESTIMATES[path];
   });
+  const settingsErrors = useMemo(() => validateSettings(settings), [settings]);
   const regionName = regions.find((r) => r.code === settings.fuelRegion)?.name ?? settings.fuelRegion;
 
   async function rank() {
+    // Bad or missing settings are caught here instead of being replaced by server defaults.
+    if (Object.keys(settingsErrors).length) {
+      setShowSettingsErrors(true);
+      return false;
+    }
     setBusy(true);
     setServerError("");
     try {
@@ -85,6 +96,7 @@ export default function App() {
       setErrors({});
       setResponse(data);
       setRankedBody(JSON.stringify(body));
+      setRankedTarget(body.truckSettings.targetProfitPerDay);
       setRankCount((n) => n + 1);
       return true;
     } catch (e) {
@@ -113,7 +125,7 @@ export default function App() {
       <main className={styles.main}>
         {screen === "settings" ? (
           <Settings settings={settings} setSettings={setSettings} regions={regions} fixedTotal={fixedTotal}
-            errors={errors} />
+            errors={{ ...errors, ...settingsErrors }} />
         ) : (
           <Compare
             settings={settings}
@@ -124,8 +136,9 @@ export default function App() {
             fuel={fuel}
             regionName={regionName}
             response={response}
+            target={rankedTarget}
             rankCount={rankCount}
-            errors={errors}
+            errors={showSettingsErrors ? { ...errors, ...settingsErrors } : errors}
             stale={stale}
             busy={busy}
             fixedTotal={fixedTotal}

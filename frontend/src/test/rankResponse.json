@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "label": "A",
+      "nickname": "",
+      "totalMiles": 900.0,
+      "driveHours": 18.0,
+      "dutyHours": 22.0,
+      "restartNeeded": false,
+      "restartDays": 0.0,
+      "hosDays": 1.6363636363636365,
+      "scheduleDays": 0,
+      "daysUsed": 1.6363636363636365,
+      "daysBoundBy": "hos",
+      "lines": {
+        "grossRevenue": 2000.0,
+        "fuelCost": 553.8461538461538,
+        "perMileCost": 238.5,
+        "tolls": 0.0,
+        "fixedCost": 109.09090909090911
+      },
+      "variableCost": 792.3461538461538,
+      "netProfit": 1098.5629370629372,
+      "profitPerDay": 671.3440170940171,
+      "profitPerMile": 1.2206254856254857,
+      "boardRate": 2.2222222222222223,
+      "meetsTarget": true,
+      "losesMoney": false,
+      "warnings": [],
+      "rank": null
+    }
+  ],
+  "ranked": false,
+  "winner": null,
+  "whyItWon": [],
+  "errors": [],
+  "diesel": {
+    "price": 4.0,
+    "source": "manual"
+  }
+}

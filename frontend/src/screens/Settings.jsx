@@ -28,7 +28,7 @@ export default function Settings({ settings, setSettings, regions, fixedTotal, e
         <div className={styles.grid2}>
           {FIXED_COST_ITEMS.map(([key, label]) => (
             <Field key={key} label={label} value={settings.fixedCosts[key]} onChange={setFixed(key)}
-              placeholder="0" />
+              placeholder="0" error={err(`fixedCosts.${key}`)} />
           ))}
         </div>
         <p className={`${styles.total} num`} aria-live="polite">
@@ -52,7 +52,7 @@ export default function Settings({ settings, setSettings, regions, fixedTotal, e
           </div>
           <Field label="MPG" value={settings.mpg} onChange={set("mpg")} estimate={est("mpg")} error={err("mpg")} />
           <Field label="Your share" unit="%" value={settings.payoutPercent}
-            onChange={set("payoutPercent")} hint="100 if you run your own authority" error={err("payoutPercent")} />
+            onChange={set("payoutPercent")} hint="93 if a dispatcher takes 7%." error={err("payoutPercent")} />
           <Field label="Maintenance" unit="$/mi" value={settings.maintenanceCpm} onChange={set("maintenanceCpm")}
             estimate={est("maintenanceCpm")} error={err("maintenanceCpm")} />
           <Field label="Tires" unit="$/mi" value={settings.tiresCpm} onChange={set("tiresCpm")}

@@ -15,6 +15,7 @@ export default function Compare({
   fuel,
   regionName,
   response,
+  target,
   rankCount,
   errors,
   stale,
@@ -29,7 +30,6 @@ export default function Compare({
   const resultsRef = useRef(null);
   const settingsErrors = Object.entries(errors).filter(([f]) => f.startsWith("truckSettings."));
   const generalErrors = Object.entries(errors).filter(([f]) => f === "loads" || f === "");
-  const target = settings.targetProfitPerDay === "" ? null : Number(settings.targetProfitPerDay);
 
   // Scroll to the results after each successful rank (rankCount changes only then).
   useEffect(() => {
