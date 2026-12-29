@@ -15,6 +15,8 @@ export default function Settings({ settings, setSettings, regions, fixedTotal, e
   const setAdv = (key) => (value) => setSettings({ ...settings, advanced: { ...settings.advanced, [key]: value } });
   const err = (path) => errors[`truckSettings.${path}`];
   const est = (path) => isEstimate(settings, path);
+  // A total that silently skips a bad entry would look right and be wrong.
+  const fixedCostsInvalid = FIXED_COST_ITEMS.some(([key]) => err(`fixedCosts.${key}`));
 
   return (
     <div className={styles.screen}>
@@ -32,7 +34,13 @@ export default function Settings({ settings, setSettings, regions, fixedTotal, e
           ))}
         </div>
         <p className={`${styles.total} num`} aria-live="polite">
-          Total: <strong>{money(fixedTotal)}</strong> / month
+          {fixedCostsInvalid ? (
+            <strong>Fix the errors above</strong>
+          ) : (
+            <>
+              Total: <strong>{money(fixedTotal)}</strong> / month
+            </>
+          )}
         </p>
         {err("monthlyFixedCosts") && <p className={styles.error}>{err("monthlyFixedCosts")}</p>}
       </section>

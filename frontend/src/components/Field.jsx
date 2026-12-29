@@ -47,7 +47,8 @@ export default function Field({
           <EstimateBadge />
         </p>
       )}
-      {hint && !error && !estimate && (
+      {/* The hint stays with an error: it often says what to enter. */}
+      {hint && !estimate && (
         <p id={hintId} className={styles.hint}>
           {hint}
         </p>
