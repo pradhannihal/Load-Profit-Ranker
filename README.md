@@ -44,7 +44,7 @@ The phone only talks to Vite, which forwards `/api` to Flask.
 **Tests and lint:**
 ```bash
 cd backend && pytest && ruff check . && ruff format --check .
-cd frontend && npm run lint && npm run build
+cd frontend && npm run lint && npm test && npm run build
 ```
 CI runs all of these on every pull request.
 

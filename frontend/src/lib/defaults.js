@@ -17,7 +17,7 @@ export const DEFAULT_SETTINGS = {
   maintenanceCpm: "0.215",
   tiresCpm: "0.05",
   otherCpm: "0",
-  payoutPercent: "100",
+  payoutPercent: "",
   daysRoundingMode: "fractional",
   targetProfitPerDay: "",
   fixedCosts: Object.fromEntries(FIXED_COST_ITEMS.map(([key]) => [key, ""])),
