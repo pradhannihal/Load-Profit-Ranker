@@ -44,3 +44,10 @@ export function daysBetween(fromIso, toIso) {
   const b = new Date(`${toIso}T00:00:00`);
   return Math.round((b - a) / 86400000);
 }
+
+/** 545 -> "9 h 5 min" */
+export function driveTime(minutes) {
+  const total = Math.round(minutes);
+  const [h, min] = [Math.floor(total / 60), total % 60];
+  return [h && `${h} h`, (min || !h) && `${min} min`].filter(Boolean).join(" ");
+}

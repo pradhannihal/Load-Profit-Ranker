@@ -9,19 +9,25 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, request
+from flask import Flask, Response, jsonify, request
 
 from core.engine import rank_loads
 from core.regions import REGIONS, is_known_region
-from handlers.mapping import parse_rank_request, ranking_to_json, to_json
+from handlers.mapping import parse_rank_request, parse_stops, ranking_to_json, to_json
 from local.fuel_cache import FuelCache
+from local.tomtom import TILE_URLS, RouteUnavailable, TomTom
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
-def create_app(fuel_cache: FuelCache | None = None) -> Flask:
+ROUTE_ERROR_STATUS = {"no_key": 503, "no_route": 404, "unreachable": 502}
+
+
+def create_app(fuel_cache: FuelCache | None = None, tomtom: TomTom | None = None) -> Flask:
+    load_dotenv(BACKEND_DIR / ".env")
+    if tomtom is None:
+        tomtom = TomTom(os.environ.get("TOMTOM_API_KEY"))
     if fuel_cache is None:
-        load_dotenv(BACKEND_DIR / ".env")
         fuel_cache = FuelCache(BACKEND_DIR / ".cache" / "fuel.json", os.environ.get("EIA_API_KEY"))
 
     app = Flask(__name__)
@@ -46,5 +52,24 @@ def create_app(fuel_cache: FuelCache | None = None) -> Flask:
         ranking = rank_loads(parsed.trip, parsed.truck, parsed.loads, parsed.config)
         status = 422 if ranking.errors else 200
         return jsonify(ranking_to_json(ranking, parsed)), status
+
+    @app.errorhandler(RouteUnavailable)
+    def route_unavailable(e: RouteUnavailable):
+        return jsonify({"error": e.code}), ROUTE_ERROR_STATUS[e.code]
+
+    @app.post("/api/route")
+    def route():
+        stops = parse_stops(request.get_json(silent=True))
+        if stops is None:
+            return jsonify({"error": "bad_stops"}), 422
+        return jsonify({"legs": to_json(tomtom.route(stops)), "attribution": tomtom.attribution})
+
+    @app.get("/api/tiles/<layer>/<int:z>/<int:x>/<int:y>.png")
+    def tile(layer: str, z: int, x: int, y: int):
+        if layer not in TILE_URLS:
+            return jsonify({"error": "unknown_layer"}), 404
+        max_age = 86400 if layer == "map" else 120
+        headers = {"Cache-Control": f"private, max-age={max_age}"}
+        return Response(tomtom.tile(layer, z, x, y), mimetype="image/png", headers=headers)
 
     return app

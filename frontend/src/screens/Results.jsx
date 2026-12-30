@@ -3,8 +3,9 @@ import Breakdown from "../components/Breakdown.jsx";
 import PayTruck from "../components/PayTruck.jsx";
 import RankedList from "../components/RankedList.jsx";
 import { findCity } from "../lib/cities.js";
-import { loadTitle, money } from "../lib/format.js";
+import { driveTime, loadTitle, miles, money } from "../lib/format.js";
 import { useCities } from "../lib/useCities.js";
+import { useRoute } from "../lib/useRoute.js";
 import styles from "./Results.module.css";
 
 const DIESEL_SOURCE = { manual: "your price", eia: "EIA weekly average", fallback: "fallback estimate" };
@@ -18,19 +19,26 @@ const WHY_TEXT = {
 };
 
 const Charts = lazy(() => import("../components/Charts.jsx"));
-const RouteMap = lazy(() => import("../components/RouteMap.jsx"));
+const RoadMap = lazy(() => import("../components/RoadMap.jsx"));
 
-/** { A: { from, pickup, dropoff } } for every load whose two cities we know. */
-function routesOf(ranked, cities) {
+const ROUTE_PROBLEM = {
+  no_key: "The map needs a TomTom key in backend/.env. The profit above doesn't depend on it.",
+  no_route: "No road route found for this truck. Check the cities in Offers.",
+  unreachable: "Couldn't get the truck route right now. The profit above doesn't depend on it.",
+};
+
+/** { A: [from, pickup, dropoff] } for every load whose two cities we know. `from` is left out if we don't. */
+function townsByLoad(ranked, cities) {
   if (!ranked || !cities) return {};
   const from = findCity(cities, ranked.tripContext.currentLocation);
-  const routes = {};
+  const towns = {};
   for (const load of ranked.loads) {
     const pickup = findCity(cities, load.pickupLocation);
     const dropoff = findCity(cities, load.dropoffLocation);
-    if (pickup && dropoff) routes[load.label] = { from, pickup, dropoff };
+    if (!pickup || !dropoff) continue;
+    towns[load.label] = from && from.name !== pickup.name ? [from, pickup, dropoff] : [pickup, dropoff];
   }
-  return routes;
+  return towns;
 }
 
 /** data: the server's answer. ranked: the request it answered (cities included). */
@@ -53,9 +61,12 @@ export default function Results({
   useEffect(() => {
     if (animate) onAnimated();
   }, [animate, onAnimated]);
-  const showMap = Boolean(request?.loads.some((l) => l.pickupLocation.trim() && l.dropoffLocation.trim()));
-  const cities = useCities(showMap);
-  const routes = useMemo(() => routesOf(request, cities), [request, cities]);
+  const hasCities = Boolean(request?.loads.some((l) => l.pickupLocation.trim() && l.dropoffLocation.trim()));
+  const cities = useCities(hasCities);
+  const towns = useMemo(() => townsByLoad(request, cities), [request, cities]);
+  const shownLabel = data?.results.some((r) => r.label === selected) ? selected : data?.results[0]?.label;
+  const lane = towns[shownLabel] ?? null;
+  const { status, route, error } = useRoute(lane);
 
   if (!data) {
     return (
@@ -70,8 +81,10 @@ export default function Results({
   }
 
   const { results, ranked, whyItWon } = data;
-  const shown = results.find((r) => r.label === selected) ?? results[0];
-  const route = routes[shown.label] ?? null;
+  const shown = results.find((r) => r.label === shownLabel);
+  const showMap = status === "ok" || status === "loading";
+  const mapProblem = error ? ROUTE_PROBLEM[error] ?? ROUTE_PROBLEM.unreachable
+    : hasCities && cities && !lane ? `No map for ${loadTitle(shown)}. Check its cities in Offers.` : null;
   const chartFallback = <p className={styles.loading}>Loading chart…</p>;
 
   return (
@@ -91,14 +104,14 @@ export default function Results({
       <div className={`${styles.main} ${showMap ? styles.withMap : ""} ${stale ? styles.stale : ""}`}>
         {showMap && (
           <div className={styles.map}>
-            {cities && (
+            {route && (
               <Suspense fallback={null}>
-                <RouteMap route={route} cities={cities} />
+                <RoadMap route={route} />
               </Suspense>
             )}
-            {cities && !route && (
-              <p className={styles.mapNote}>No route for {loadTitle(shown)} yet. Check its cities in Offers.</p>
-            )}
+            <p className={styles.mapNote} role="status">
+              {status === "loading" ? "Finding the truck route…" : routeSummary(route)}
+            </p>
           </div>
         )}
         <div className={styles.side}>
@@ -112,8 +125,10 @@ export default function Results({
           )}
         </div>
         <PayTruck result={shown} dieselPrice={data.diesel?.price}
-          lane={route && `${route.pickup.name} to ${route.dropoff.name}`} />
+          lane={lane && `${lane.at(-2).name} to ${lane.at(-1).name}`} />
       </div>
+
+      {mapProblem && <p className={styles.mapProblem}>{mapProblem}</p>}
 
       <details className={styles.more}>
         <summary>See all the numbers</summary>
@@ -131,14 +146,14 @@ export default function Results({
       </button>
 
       <div className={styles.fine}>
-        {showMap ? (
+        {showMap && (
           <p>
-            Map lines go straight between cities, not along the roads. Dotted line: empty miles. The profit uses the
-            miles you entered. City locations: GeoNames.
+            The route is for a 13 ft 6 in, 80,000 lb truck with a 53 ft trailer, leaving now, from city to city. Dotted
+            line: empty miles. Traffic changes, so check signs and your truck GPS. The profit uses the miles you
+            entered. City locations: GeoNames.
           </p>
-        ) : (
-          <p>Add pickup and drop-off cities in Offers to see each load on a map.</p>
         )}
+        {!hasCities && <p>Add pickup and drop-off cities in Offers to see each load on a map.</p>}
         {data.diesel && (
           <p>
             Diesel used: ${data.diesel.price.toFixed(3)} ({DIESEL_SOURCE[data.diesel.source] ?? data.diesel.source})
@@ -151,4 +166,13 @@ export default function Results({
       </div>
     </section>
   );
+}
+
+/** "545 mi by truck, 9 h 5 min driving, 12 min of it in traffic" */
+function routeSummary({ legs }) {
+  const total = (key) => legs.reduce((sum, leg) => sum + leg[key], 0);
+  const delay = Math.round(total("trafficDelayMinutes"));
+  return `${miles(total("miles"))} by truck, ${driveTime(total("minutes"))} driving${
+    delay > 0 ? `, ${driveTime(delay)} of it in traffic` : ""
+  }`;
 }

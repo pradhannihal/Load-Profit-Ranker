@@ -95,12 +95,14 @@ Things worth knowing:
 
 ## Route map (2026-12-30)
 
-- Each load has a pickup and a drop-off city. If we know both, Results shows them on a map.
-- No map service and no key: state outlines come from `us-atlas` (Census data), towns from a GeoNames list
-  (`src/data/cities.json`, about 16,000 towns, built by `scripts/build-cities.cjs`).
-- The lines go straight between cities. They are not the driving route, and the app says so. Miles are still typed.
-- The town list is about 180 kB zipped, so it downloads only when a city box is used.
-- `src/lib/routeMap.js` turns latitude/longitude into screen points and finds free space for labels.
+- Each load has a pickup and a drop-off city. If we know both, Results shows the truck route on a map.
+- The browser asks our backend (`/api/route`, `/api/tiles`), and the backend asks TomTom. That keeps the key off the phone.
+- TomTom gets the truck's size (13'6", 80,000 lb, 53 ft trailer), so it avoids roads closed to that truck, and uses traffic right now.
+- If there's no route, the app says why. It never draws a made-up line.
+- A long route has tens of thousands of points. `core/routing.py` drops the ones that don't change the shape (Douglas-Peucker).
+- Towns come from a GeoNames list (`src/data/cities.json`, about 16,000 towns, built by `scripts/build-cities.cjs`).
+  It's about 180 kB zipped, so it downloads only when a city box is used.
+- The profit still uses the typed miles, not the route's.
 
 ### In my own words
-<!-- Nihal: why does Results use the cities from the ranked request and not the ones in the Offers boxes right now? -->
+<!-- Nihal: why does the phone ask our backend for the map instead of asking TomTom directly? -->

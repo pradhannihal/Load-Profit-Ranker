@@ -1,0 +1,52 @@
+.map {
+  position: absolute;
+  inset: 0;
+  z-index: 0; /* keeps Leaflet's own layers under the cards */
+  background: #e9edf1;
+  font-family: var(--font);
+}
+
+/* Softer map colors, so the route stands out and the look stays white. */
+.tiles {
+  filter: saturate(0.45) brightness(1.06);
+}
+
+.name {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 7px;
+  box-shadow: 0 1px 4px rgb(21 24 28 / 25%);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.name::before {
+  display: none;
+}
+
+.truck {
+  display: block;
+  margin: -23px 0 0 -23px;
+}
+
+.map :global(.leaflet-bar) {
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgb(21 24 28 / 25%);
+  overflow: hidden;
+}
+
+.map :global(.leaflet-bar a) {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  color: var(--ink);
+}
+
+/* On phones the ranking card covers the bottom of the map; the map credit must stay readable. */
+@media (max-width: 959px) {
+  .map :global(.leaflet-bottom) {
+    bottom: 46px;
+  }
+}

@@ -62,6 +62,7 @@ docs/               formula, learning log, Dad interview sheet, ideas, competito
 | Value | Where |
 |---|---|
 | EIA API key | `backend/.env` (gitignored). In AWS later: SSM Parameter Store |
+| TomTom API key (map, truck routes, traffic) | Same. Free at [developer.tomtom.com](https://developer.tomtom.com). Without it, everything but the map works |
 | Truck settings | The phone's browser storage only. Use Settings → Backup to keep a copy |
 
 ## Roadmap
@@ -69,4 +70,4 @@ See [`PLAN.md`](PLAN.md): R1.5 adds routed miles, and R2 adds accounts on AWS.
 What I learned: [`docs/learning-log.md`](docs/learning-log.md).
 
 ## Credits
-Town names and locations: [GeoNames](https://www.geonames.org), CC BY 4.0. State outlines: [us-atlas](https://github.com/topojson/us-atlas), from US Census data.
+Town names and locations: [GeoNames](https://www.geonames.org), CC BY 4.0. Routes, traffic and map: [TomTom](https://www.tomtom.com). Map viewer: [Leaflet](https://leafletjs.com).

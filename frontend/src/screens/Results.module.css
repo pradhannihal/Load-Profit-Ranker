@@ -106,25 +106,33 @@
 /* Map behind the cards */
 .map {
   position: relative;
-  height: 300px;
+  height: 380px;
   margin: 0 -20px;
   overflow: hidden;
-  background: #e6edf6;
+  background: #e9edf1;
 }
 
 .mapNote {
   position: absolute;
+  z-index: 1;
   top: 12px;
-  left: 20px;
-  right: 20px;
-  width: fit-content;
-  margin: 0 auto;
+  left: 12px;
+  max-width: calc(100% - 80px);
+  margin: 0;
   padding: 6px 12px;
   border-radius: 10px;
   background: var(--surface);
-  color: var(--ink-2);
+  box-shadow: 0 1px 4px rgb(21 24 28 / 25%);
   font-size: 0.9rem;
-  text-align: center;
+}
+
+.mapProblem {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-s);
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 0.93rem;
 }
 
 .withMap {

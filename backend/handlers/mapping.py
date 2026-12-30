@@ -203,6 +203,21 @@ def parse_rank_request(
     return RankRequest(trip, truck, loads, config, diesel_source), []
 
 
+def parse_stops(body: Any) -> list[tuple[float, float]] | None:
+    """The /route body: {"stops": [[lat, lon], ...]} with 2 or 3 stops. None if it isn't."""
+    stops = body.get("stops") if isinstance(body, dict) else None
+    if not isinstance(stops, list) or not 2 <= len(stops) <= 3:
+        return None
+    for stop in stops:
+        if not isinstance(stop, list) or len(stop) != 2:
+            return None
+        if any(isinstance(n, bool) or not isinstance(n, (int, float)) for n in stop):
+            return None
+        if not (-90 <= stop[0] <= 90 and -180 <= stop[1] <= 180):  # also False for NaN
+            return None
+    return [(lat, lon) for lat, lon in stops]
+
+
 def ranking_to_json(ranking: Ranking, request: RankRequest | None = None) -> dict:
     body = to_json(ranking)
     if request is not None:

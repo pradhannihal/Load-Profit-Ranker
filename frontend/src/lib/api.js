@@ -36,3 +36,17 @@ export function rankLoads(body) {
     body: JSON.stringify(body),
   });
 }
+
+/** stops: [[lat, lon], ...]. Resolves to { legs, attribution }; rejects with .code "no_key", "no_route" or "unreachable". */
+export async function fetchRoute(stops) {
+  const resp = await fetch("/api/route", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ stops }),
+  });
+  const body = await resp.json().catch(() => null);
+  if (!resp.ok || !Array.isArray(body?.legs)) {
+    throw Object.assign(new Error("No route"), { code: body?.error ?? "unreachable" });
+  }
+  return body;
+}

@@ -14,11 +14,13 @@ vi.mock("./components/Charts.jsx", () => ({
 }));
 
 let rankBodies;
+let routeBodies;
 // Each test can swap what the fake server answers. A handler returns [status, body] or throws.
 let server;
 beforeEach(() => {
   chartTargets.length = 0;
   rankBodies = [];
+  routeBodies = [];
   server = {
     fuel: () => [200, { price: 4, asOf: "2026-12-28", stale: false, source: "eia" }],
     rank: () => [200, RANK_RESPONSE],
@@ -30,6 +32,10 @@ beforeEach(() => {
     if (url === "/api/rank") {
       rankBodies.push(JSON.parse(options.body));
       [status, body] = await server.rank();
+    }
+    if (url === "/api/route") {
+      routeBodies.push(JSON.parse(options.body));
+      [status, body] = await server.route();
     }
     return { ok: status < 400, status, json: async () => body };
   }));
@@ -328,17 +334,36 @@ describe("Results tab before ranking", () => {
 });
 
 describe("route map", () => {
-  const withCities = (extra) =>
-    localStorage.setItem("haulmath.loads.v1", JSON.stringify([{ id: "a", postedRate: "2000", loadedMiles: "900", ...extra }]));
-
-  it("sends the cities and names the lane in the results", async () => {
+  const LEG = { miles: 530, minutes: 510, trafficDelayMinutes: 12, points: [[37.35, -77.44], [33.75, -84.39]] };
+  const withCities = (extra) => {
     saveSettings();
-    withCities({ pickupLocation: "chester va", dropoffLocation: "Atlanta, GA" });
+    localStorage.setItem("haulmath.loads.v1", JSON.stringify([{ id: "a", postedRate: "2000", loadedMiles: "900",
+      pickupLocation: "chester va", dropoffLocation: "Atlanta, GA", ...extra }]));
+  };
+
+  it("asks for the truck route between the cities and shows its miles, time and traffic", async () => {
+    withCities();
+    server.route = () => [200, { legs: [LEG], attribution: "© TomTom" }];
     render(<App />);
     await clickRank();
-    expect(rankBodies[0].loads[0]).toMatchObject({ pickupLocation: "chester va", dropoffLocation: "Atlanta, GA" });
-    expect(await screen.findByText(/chester, va to atlanta, ga, 900 mi/i)).toBeTruthy();
-    expect(screen.getByText(/not along the roads/i)).toBeTruthy();
+    expect(await screen.findByText("530 mi by truck, 8 h 30 min driving, 12 min of it in traffic")).toBeTruthy();
+    expect(routeBodies).toEqual([{ stops: [[37.36, -77.44], [33.75, -84.39]] }]);
+    expect(await screen.findByRole("region", { name: "Truck route: Chester, VA to Atlanta, GA" })).toBeTruthy();
+    expect(screen.getByText(/chester, va to atlanta, ga, 900 mi/i)).toBeTruthy();
+  });
+
+  it.each([
+    [() => [503, { error: "no_key" }], /needs a TomTom key/],
+    [() => [404, { error: "no_route" }], /no road route found/i],
+    [() => { throw new Error("offline"); }, /couldn't get the truck route/i],
+  ])("never draws a made-up line when there's no route", async (answer, message) => {
+    withCities();
+    server.route = answer;
+    render(<App />);
+    await clickRank();
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(screen.queryByRole("region", { name: /truck route/i })).toBeNull();
+    expect(screen.getAllByText("$671.34").length).toBeGreaterThan(0);
   });
 
   it("still ranks loads saved without cities, and says how to get a map", async () => {
@@ -347,6 +372,7 @@ describe("route map", () => {
     await clickRank();
     expect(rankBodies[0].loads[0]).toMatchObject({ pickupLocation: "", dropoffLocation: "" });
     expect(screen.getByText(/add pickup and drop-off cities/i)).toBeTruthy();
+    expect(routeBodies).toHaveLength(0);
   });
 
   it("suggests towns while typing", async () => {
@@ -359,12 +385,12 @@ describe("route map", () => {
   });
 
   it("says when a town isn't on the map, without blocking the ranking", async () => {
-    saveSettings();
-    withCities({ pickupLocation: "Nowhereville, VA", dropoffLocation: "Atlanta, GA" });
+    withCities({ pickupLocation: "Nowhereville, VA" });
     render(<App />);
     expect(await screen.findByText(/not on our map/i)).toBeTruthy();
     await clickRank();
     expect(rankBodies).toHaveLength(1);
-    expect(await screen.findByText(/no route for load a yet/i)).toBeTruthy();
+    expect(await screen.findByText(/no map for load a/i)).toBeTruthy();
+    expect(routeBodies).toHaveLength(0);
   });
 });
