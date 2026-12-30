@@ -2,8 +2,7 @@
   display: block;
   width: 100%;
   height: auto;
-  margin: 22px 0 16px;
-  overflow: visible;
+  margin: 18px 0 16px;
 }
 
 .box {
@@ -11,20 +10,49 @@
 }
 
 .box rect {
-  fill: #e3e6e9;
-  transition: fill 0.35s;
+  fill: rgb(255 255 255 / 0.75);
+  stroke: #d3d7dd;
+  stroke-width: 2;
+  transition: fill 0.25s, stroke 0.25s;
 }
 
-.box path {
-  stroke: #fff;
-  stroke-width: 1.2;
-  opacity: 0.8;
+.box circle {
+  fill: #c5cad2;
+}
+
+.box text {
+  font-size: 24px;
+  font-weight: 500;
+  fill: #7b828c;
 }
 
 .lit rect {
+  fill: color-mix(in srgb, var(--lit) 11%, white);
+  stroke: var(--lit);
+  stroke-width: 3;
+}
+
+.lit circle {
   fill: var(--lit);
 }
 
-.lit path {
-  opacity: 0.45;
+.lit text {
+  fill: var(--ink);
+}
+
+/* On a phone the labels would be too small to read, so the boxes stay plain and get a bolder outline. */
+@container (max-width: 700px) {
+  .box text,
+  .box circle {
+    display: none;
+  }
+
+  .box rect {
+    stroke-width: 4;
+  }
+
+  .lit rect {
+    fill: color-mix(in srgb, var(--lit) 22%, white);
+    stroke-width: 7;
+  }
 }

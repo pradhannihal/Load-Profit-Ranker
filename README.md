@@ -67,3 +67,6 @@ docs/               formula, learning log, Dad interview sheet, ideas, competito
 ## Roadmap
 See [`PLAN.md`](PLAN.md): R1.5 adds routed miles, and R2 adds accounts on AWS.
 What I learned: [`docs/learning-log.md`](docs/learning-log.md).
+
+## Credits
+Truck picture: edited from [a Pexels photo](https://www.pexels.com/photo/white-semi-truck-with-tanker-trailer-parked-on-road-40362574/) (free to use and edit).
