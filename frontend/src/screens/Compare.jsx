@@ -107,6 +107,12 @@ export default function Compare({
       )}
 
       <div className={styles.actions}>
+        {/* The diesel field is at the top of this screen; the Rank button may be far below it. */}
+        {errors["truckSettings.dieselPrice"] && (
+          <p className={styles.actionError} role="alert">
+            Fix the diesel price at the top
+          </p>
+        )}
         <button type="button" className={styles.rank} onClick={onRank} disabled={busy || fixedTotal <= 0}>
           {busy ? "Ranking…" : stale ? "Re-rank" : loads.length > 1 ? "Rank loads" : "Check load"}
         </button>
