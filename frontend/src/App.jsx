@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Header from "./components/Header.jsx";
 import { fetchFuel, fetchRegions, rankLoads } from "./lib/api.js";
 import { DEFAULT_SETTINGS, ESTIMATES, defaultTrip, emptyLoad, todayISO } from "./lib/defaults.js";
-import { buildRankRequest, errorsByField, fixedCostTotal } from "./lib/request.js";
+import { buildRankRequest, errorsByField, errorsWithoutLoad, fixedCostTotal } from "./lib/request.js";
 import * as storage from "./lib/storage.js";
 import { validateSettings } from "./lib/validate.js";
 import Compare from "./screens/Compare.jsx";
@@ -37,7 +37,9 @@ export default function App() {
   const [trip, setTrip] = useState(initialTrip);
   const [loads, setLoads] = useState(initialLoads);
   const [regions, setRegions] = useState(FALLBACK_REGIONS);
+  // { region, attempt, data } so a price is never shown under another region's name.
   const [fuel, setFuel] = useState(null);
+  const [fuelAttempt, setFuelAttempt] = useState(0);
   const [response, setResponse] = useState(null);
   const [rankedBody, setRankedBody] = useState(null);
   // The target the shown results were ranked with, so the chart line matches the ✓/✗ badges.
@@ -61,13 +63,16 @@ export default function App() {
 
   useEffect(() => {
     let current = true;
-    fetchFuel(settings.fuelRegion)
-      .then((f) => current && setFuel(f))
-      .catch((e) => current && setFuel({ error: e.message }));
+    const region = settings.fuelRegion;
+    const done = (data) => current && setFuel({ region, attempt: fuelAttempt, data });
+    fetchFuel(region)
+      .then(done)
+      .catch((e) => done({ error: e.message, unreachable: Boolean(e.unreachable) }));
     return () => {
       current = false;
     };
-  }, [settings.fuelRegion]);
+  }, [settings.fuelRegion, fuelAttempt]);
+  const currentFuel = fuel?.region === settings.fuelRegion && fuel.attempt === fuelAttempt ? fuel.data : null;
 
   const fixedTotal = fixedCostTotal(settings.fixedCosts);
   const body = useMemo(() => buildRankRequest(settings, trip, loads), [settings, trip, loads]);
@@ -111,7 +116,14 @@ export default function App() {
     setLoads([emptyLoad(), emptyLoad()]);
     setResponse(null);
     setErrors({});
+    setServerError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function removeLoad(id) {
+    const index = loads.findIndex((l) => l.id === id);
+    setLoads(loads.filter((l) => l.id !== id));
+    setErrors(errorsWithoutLoad(errors, index));
   }
 
   function navigate(next) {
@@ -133,7 +145,8 @@ export default function App() {
             setTrip={setTrip}
             loads={loads}
             setLoads={setLoads}
-            fuel={fuel}
+            fuel={currentFuel}
+            onRetryFuel={() => setFuelAttempt((n) => n + 1)}
             regionName={regionName}
             response={response}
             target={rankedTarget}
@@ -145,6 +158,7 @@ export default function App() {
             usingEstimates={usingEstimates}
             serverError={serverError}
             onRank={rank}
+            onRemoveLoad={removeLoad}
             onNewComparison={newComparison}
             onOpenSettings={() => navigate("settings")}
           />

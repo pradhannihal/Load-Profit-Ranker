@@ -13,6 +13,7 @@ export default function Compare({
   loads,
   setLoads,
   fuel,
+  onRetryFuel,
   regionName,
   response,
   target,
@@ -24,16 +25,24 @@ export default function Compare({
   usingEstimates,
   serverError,
   onRank,
+  onRemoveLoad,
   onNewComparison,
   onOpenSettings,
 }) {
   const resultsRef = useRef(null);
-  const settingsErrors = Object.entries(errors).filter(([f]) => f.startsWith("truckSettings."));
+  // The diesel price error shows under the diesel field on this screen, not as a Settings problem.
+  const settingsErrors = Object.entries(errors).filter(
+    ([f]) => f.startsWith("truckSettings.") && f !== "truckSettings.dieselPrice",
+  );
   const generalErrors = Object.entries(errors).filter(([f]) => f === "loads" || f === "");
 
   // Scroll to the results after each successful rank (rankCount changes only then).
+  // Remember the count at mount so coming back from Settings doesn't scroll to old results.
+  const scrolledFor = useRef(rankCount);
   useEffect(() => {
-    if (rankCount > 0) resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (rankCount === scrolledFor.current) return;
+    scrolledFor.current = rankCount;
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [rankCount]);
 
   return (
@@ -42,6 +51,7 @@ export default function Compare({
         <TripContext trip={trip} onChange={setTrip} errors={errors} maxCycleHours={settings.advanced.maxCycleHours} />
         <DieselLine
           fuel={fuel}
+          onRetry={onRetryFuel}
           regionName={regionName}
           override={trip.dieselOverride}
           onOverride={(v) => setTrip({ ...trip, dieselOverride: v })}
@@ -59,7 +69,7 @@ export default function Compare({
             load={load}
             errors={errors}
             onChange={(next) => setLoads(loads.map((l) => (l.id === load.id ? next : l)))}
-            onRemove={loads.length > 1 ? () => setLoads(loads.filter((l) => l.id !== load.id)) : null}
+            onRemove={loads.length > 1 ? () => onRemoveLoad(load.id) : null}
           />
         ))}
         {loads.length < MAX_LOADS && (

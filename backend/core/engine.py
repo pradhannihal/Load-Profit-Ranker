@@ -32,6 +32,7 @@ def compute_load(
     drive_hours = total_miles / config.avg_speed_mph
     duty_hours = drive_hours + dock_wait + config.buffer_hours
     hos_days = max(drive_hours / config.max_drive_hours, duty_hours / config.max_duty_hours)
+    drive_duty_days = hos_days
 
     cycle_left = config.max_cycle_hours if trip.cycle_hours_remaining is None else trip.cycle_hours_remaining
     restart_needed = duty_hours > cycle_left
@@ -79,6 +80,7 @@ def compute_load(
         drive_hours=drive_hours,
         duty_hours=duty_hours,
         restart_needed=restart_needed,
+        drive_duty_days=drive_duty_days,
         restart_days=restart_days,
         hos_days=float(hos_days),
         schedule_days=schedule_days,

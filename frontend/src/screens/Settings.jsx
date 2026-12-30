@@ -51,6 +51,12 @@ export default function Settings({ settings, setSettings, regions, fixedTotal, e
           <div className={styles.full}>
             <label htmlFor="fuel-region">Fuel region (EIA)</label>
             <select id="fuel-region" value={settings.fuelRegion} onChange={(e) => set("fuelRegion")(e.target.value)}>
+              {/* Without this, an unknown saved region would look like the first option and couldn't be picked. */}
+              {!regions.some((r) => r.code === settings.fuelRegion) && (
+                <option value={settings.fuelRegion} disabled>
+                  Pick your region
+                </option>
+              )}
               {regions.map((r) => (
                 <option key={r.code} value={r.code}>
                   {r.name}

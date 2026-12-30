@@ -68,6 +68,18 @@ export function buildRankRequest(settings, trip, loads) {
   };
 }
 
+/** Errors after removing load `index`: its own go, later loads' move down one. */
+export function errorsWithoutLoad(errors, index) {
+  const next = {};
+  for (const [field, message] of Object.entries(errors)) {
+    const m = field.match(/^loads\[(\d+)\](.*)$/);
+    if (!m) next[field] = message;
+    else if (Number(m[1]) > index) next[`loads[${Number(m[1]) - 1}]${m[2]}`] = message;
+    else if (Number(m[1]) < index) next[field] = message;
+  }
+  return next;
+}
+
 /** Group server errors by field path: { "loads[0].loadedMiles": "Loaded miles must be more than 0." } */
 export function errorsByField(errors = []) {
   const map = {};

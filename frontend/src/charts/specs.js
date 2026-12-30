@@ -165,8 +165,10 @@ export function perMileSpec(results, c) {
 /** 4. Days the truck is tied up: driving/duty, 34-hr restart, waiting on the appointment. */
 export function daysSpec(results, c) {
   const segments = [
-    ["Driving & duty", (r) => r.hosDays - r.restartDays, c["c-fixed"]],
+    ["Driving & duty", (r) => r.driveDutyDays, c["c-fixed"]],
     ["34-hr restart", (r) => r.restartDays, c["c-restart"]],
+    // Whole-day mode rounds up; show that part on its own so driving isn't overstated.
+    ["Rest of the last day", (r) => Math.max(r.hosDays - r.driveDutyDays - r.restartDays, 0), c["c-board"]],
     ["Waiting on appointment", (r) => Math.max(r.daysUsed - r.hosDays, 0), c["c-schedule"]],
   ];
   const values = results.flatMap((r) =>

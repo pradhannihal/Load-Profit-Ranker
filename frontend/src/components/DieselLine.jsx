@@ -1,17 +1,24 @@
 import { useState } from "react";
 import { todayISO } from "../lib/defaults.js";
 import { daysBetween, shortDate } from "../lib/format.js";
+import { toNumber } from "../lib/request.js";
 import Field from "./Field.jsx";
 import styles from "./DieselLine.module.css";
 
-export default function DieselLine({ fuel, regionName, override, onOverride, error }) {
+export default function DieselLine({ fuel, regionName, override, onOverride, onRetry, error }) {
   const [editing, setEditing] = useState(Boolean(override));
-  const usingOverride = override !== "";
+  // Read the override the same way the request does: "$3.50" is 3.5, spaces are no override.
+  const overrideNumber = toNumber(override);
+  const usingOverride = overrideNumber != null;
+  const overrideText = Number.isNaN(overrideNumber) ? override : `$${overrideNumber?.toFixed(3)}`;
+  const hasPrice = typeof fuel?.price === "number";
 
   let status = null;
   if (!fuel) status = "Getting this week's diesel price…";
-  else if (fuel.error) status = `Couldn't reach the server for diesel prices. ${fuel.error}`;
-  else if (fuel.source === "fallback") status = `Couldn't get this week's EIA price. Using $${fuel.price} until it loads.`;
+  else if (fuel.unreachable) status = `Couldn't reach the server for diesel prices. ${fuel.error}`;
+  else if (fuel.error) status = fuel.error;
+  else if (fuel.source === "fallback")
+    status = `Couldn't get this week's EIA price. Using $${fuel.price.toFixed(3)} until it loads.`;
   else if (fuel.stale) status = `This price is ${daysBetween(fuel.asOf, todayISO())} days old.`;
 
   return (
@@ -19,8 +26,8 @@ export default function DieselLine({ fuel, regionName, override, onOverride, err
       <div className={styles.main}>
         <span className={styles.label}>Diesel</span>
         {usingOverride ? (
-          <span className={`${styles.price} num`}>${override} – your price</span>
-        ) : fuel && !fuel.error ? (
+          <span className={`${styles.price} num`}>{overrideText} – your price</span>
+        ) : hasPrice ? (
           <span className={styles.price}>
             <span className="num">${fuel.price.toFixed(3)}</span>
             <span className={styles.meta}>
@@ -53,7 +60,19 @@ export default function DieselLine({ fuel, regionName, override, onOverride, err
           error={error}
         />
       )}
-      {status && !usingOverride && <p className={styles.status}>{status}</p>}
+      {status && !usingOverride && (
+        <p className={styles.status}>
+          {status}
+          {fuel?.unreachable && onRetry && (
+            <>
+              {" "}
+              <button type="button" className={styles.change} onClick={onRetry}>
+                Try again
+              </button>
+            </>
+          )}
+        </p>
+      )}
     </section>
   );
 }
