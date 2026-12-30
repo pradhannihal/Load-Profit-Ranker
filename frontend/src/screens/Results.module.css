@@ -102,3 +102,74 @@
     gap: 48px;
   }
 }
+
+/* Map behind the cards */
+.map {
+  position: relative;
+  height: 300px;
+  margin: 0 -20px;
+  overflow: hidden;
+  background: #e6edf6;
+}
+
+.mapNote {
+  position: absolute;
+  top: 12px;
+  left: 20px;
+  right: 20px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.withMap {
+  gap: 14px;
+}
+
+.withMap .side {
+  position: relative;
+  margin: -46px 0 0;
+  padding: 8px 8px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+/* Computers: the map fills the block behind both cards and stays in view while they scroll. */
+@media (min-width: 960px) {
+  .withMap {
+    grid-template-columns: 420px minmax(0, 1fr);
+  }
+
+  .withMap .map {
+    position: sticky;
+    top: 20px;
+    grid-area: 1 / 1 / span 2 / -1;
+    height: calc(100vh - 120px);
+    min-height: 480px;
+    max-height: 860px;
+    margin: 0;
+    border-radius: var(--radius);
+  }
+
+  .withMap > :not(.map) {
+    position: relative;
+    grid-area: 2 / 1;
+    align-self: start;
+    margin: 0 0 0 20px;
+  }
+
+  .withMap > .side {
+    grid-row: 1;
+    margin-top: 20px;
+  }
+
+  .mapNote {
+    left: 440px;
+  }
+}

@@ -92,3 +92,15 @@ Things worth knowing:
 
 ### In my own words
 <!-- Nihal: why can't we just round each share to the nearest box? (Try 33.3% / 33.3% / 33.3% of 40.) -->
+
+## Route map (2026-12-30)
+
+- Each load has a pickup and a drop-off city. If we know both, Results shows them on a map.
+- No map service and no key: state outlines come from `us-atlas` (Census data), towns from a GeoNames list
+  (`src/data/cities.json`, about 16,000 towns, built by `scripts/build-cities.cjs`).
+- The lines go straight between cities. They are not the driving route, and the app says so. Miles are still typed.
+- The town list is about 180 kB zipped, so it downloads only when a city box is used.
+- `src/lib/routeMap.js` turns latitude/longitude into screen points and finds free space for labels.
+
+### In my own words
+<!-- Nihal: why does Results use the cities from the ranked request and not the ones in the Offers boxes right now? -->

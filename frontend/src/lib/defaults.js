@@ -63,6 +63,8 @@ export function emptyLoad() {
   return {
     id: `load-${Date.now()}-${nextId++}`,
     nickname: "",
+    pickupLocation: "",
+    dropoffLocation: "",
     postedRate: "",
     loadedMiles: "",
     deadheadMiles: "",

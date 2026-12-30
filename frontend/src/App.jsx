@@ -78,6 +78,8 @@ export default function App() {
   const fixedTotal = fixedCostTotal(settings.fixedCosts);
   const body = useMemo(() => buildRankRequest(settings, trip, loads), [settings, trip, loads]);
   const stale = response != null && JSON.stringify(body) !== rankedBody;
+  // The cities as they were when ranked, so the map matches the results even after edits.
+  const ranked = useMemo(() => (rankedBody ? JSON.parse(rankedBody) : null), [rankedBody]);
   const usingEstimates = usesEstimates(settings);
   const settingsErrors = useMemo(() => validateSettings(settings), [settings]);
   const regionName = regions.find((r) => r.code === settings.fuelRegion)?.name ?? settings.fuelRegion;
@@ -155,6 +157,7 @@ export default function App() {
           <Results
             key={rankCount}
             data={response}
+            ranked={ranked}
             previous={previousResults}
             animate={animateResults}
             onAnimated={stopAnimating}

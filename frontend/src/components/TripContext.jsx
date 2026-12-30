@@ -1,3 +1,4 @@
+import CityField from "./CityField.jsx";
 import Field from "./Field.jsx";
 import styles from "./TripContext.module.css";
 
@@ -8,9 +9,8 @@ export default function TripContext({ trip, onChange, errors, maxCycleHours }) {
       <h2 id="trip-heading">
         Your truck right now
       </h2>
-      <Field
+      <CityField
         label="Where are you?"
-        kind="text"
         value={trip.currentLocation}
         onChange={set("currentLocation")}
         placeholder="Richmond, VA"

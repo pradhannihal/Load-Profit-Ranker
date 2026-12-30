@@ -57,6 +57,9 @@ export function buildRankRequest(settings, trip, loads) {
     loads: loads.map((l, i) => ({
       label: LETTERS[i],
       nickname: l.nickname,
+      // Loads saved before city boxes existed don't have these.
+      pickupLocation: l.pickupLocation ?? "",
+      dropoffLocation: l.dropoffLocation ?? "",
       postedRate: num(l.postedRate),
       loadedMiles: num(l.loadedMiles),
       deadheadMiles: num(l.deadheadMiles),

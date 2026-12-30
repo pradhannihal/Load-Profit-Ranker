@@ -60,6 +60,7 @@ All fields and math come from `docs/formula.md` §3–§5.
 - Dad types cities; the app fills in loaded and deadhead miles using OpenRouteService
   truck routing + geocoding. Called from a Lambda (key in SSM), never from the browser.
 - Typed miles always override routed miles. Show which route was used.
+- Done early (2026-12-30): pickup/drop-off city boxes and a map with direct lines between the cities. Still to do: routed miles, and the real road line.
 - First thing to cut if behind: typed miles keep working without it.
 
 ### Release 2 — "Accounts" (target: end of week 8, buffer to week 10, tag `v1.0`)

@@ -42,8 +42,8 @@ function factsFor(part, r, dieselPrice) {
   }
 }
 
-/** A see-through trailer whose boxes are the load's pay. Pick a cost to light up its share. */
-export default function PayTruck({ result: r, dieselPrice }) {
+/** lane: "Chester, VA to Atlanta, GA" when both cities are known. A see-through trailer whose boxes are the load's pay. Pick a cost to light up its share. */
+export default function PayTruck({ result: r, dieselPrice, lane }) {
   const [part, setPart] = useState("keep");
   const { parts, short } = useMemo(() => splitBoxes(r), [r]);
   const step = PARTS.indexOf(part);
@@ -58,7 +58,7 @@ export default function PayTruck({ result: r, dieselPrice }) {
       <div className={styles.stage}>
         <h3>{loadTitle(r)}</h3>
         <p className={`${styles.sub} num`}>
-          {r.nickname && `Load ${r.label}, `}
+          {lane ? `${lane}, ` : r.nickname && `Load ${r.label}, `}
           {miles(r.totalMiles)}, {days(r.daysUsed)}
         </p>
         <TruckDrawing isLit={isLit} onPick={(i) => parts[i] && setPart(parts[i])} />

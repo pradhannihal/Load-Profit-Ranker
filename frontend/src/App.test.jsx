@@ -326,3 +326,45 @@ describe("Results tab before ranking", () => {
     expect(screen.getByRole("heading", { name: /load offers/i })).toBeTruthy();
   });
 });
+
+describe("route map", () => {
+  const withCities = (extra) =>
+    localStorage.setItem("haulmath.loads.v1", JSON.stringify([{ id: "a", postedRate: "2000", loadedMiles: "900", ...extra }]));
+
+  it("sends the cities and names the lane in the results", async () => {
+    saveSettings();
+    withCities({ pickupLocation: "chester va", dropoffLocation: "Atlanta, GA" });
+    render(<App />);
+    await clickRank();
+    expect(rankBodies[0].loads[0]).toMatchObject({ pickupLocation: "chester va", dropoffLocation: "Atlanta, GA" });
+    expect(await screen.findByText(/chester, va to atlanta, ga, 900 mi/i)).toBeTruthy();
+    expect(screen.getByText(/not along the roads/i)).toBeTruthy();
+  });
+
+  it("still ranks loads saved without cities, and says how to get a map", async () => {
+    saveSettings();
+    render(<App />);
+    await clickRank();
+    expect(rankBodies[0].loads[0]).toMatchObject({ pickupLocation: "", dropoffLocation: "" });
+    expect(screen.getByText(/add pickup and drop-off cities/i)).toBeTruthy();
+  });
+
+  it("suggests towns while typing", async () => {
+    saveSettings();
+    render(<App />);
+    const pickup = screen.getByLabelText(/pickup city/i);
+    fireEvent.focus(pickup);
+    fireEvent.change(pickup, { target: { value: "chester v" } });
+    await vi.waitFor(() => expect([...pickup.list.options].map((o) => o.value)).toContain("Chester, VA"));
+  });
+
+  it("says when a town isn't on the map, without blocking the ranking", async () => {
+    saveSettings();
+    withCities({ pickupLocation: "Nowhereville, VA", dropoffLocation: "Atlanta, GA" });
+    render(<App />);
+    expect(await screen.findByText(/not on our map/i)).toBeTruthy();
+    await clickRank();
+    expect(rankBodies).toHaveLength(1);
+    expect(await screen.findByText(/no route for load a yet/i)).toBeTruthy();
+  });
+});

@@ -67,3 +67,6 @@ docs/               formula, learning log, Dad interview sheet, ideas, competito
 ## Roadmap
 See [`PLAN.md`](PLAN.md): R1.5 adds routed miles, and R2 adds accounts on AWS.
 What I learned: [`docs/learning-log.md`](docs/learning-log.md).
+
+## Credits
+Town names and locations: [GeoNames](https://www.geonames.org), CC BY 4.0. State outlines: [us-atlas](https://github.com/topojson/us-atlas), from US Census data.
