@@ -5,7 +5,7 @@ export default function TripContext({ trip, onChange, errors, maxCycleHours }) {
   const set = (key) => (value) => onChange({ ...trip, [key]: value });
   return (
     <section className={styles.card} aria-labelledby="trip-heading">
-      <h2 id="trip-heading" className={styles.heading}>
+      <h2 id="trip-heading">
         Your truck right now
       </h2>
       <Field
@@ -26,7 +26,6 @@ export default function TripContext({ trip, onChange, errors, maxCycleHours }) {
         />
         <Field
           label="Cycle hours left"
-          unit="ELD"
           value={trip.cycleHoursRemaining}
           onChange={set("cycleHoursRemaining")}
           placeholder={maxCycleHours}

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { dayCount, days, loadName, miles } from "./format.js";
+import { dayCount, days, loadAxisName, loadTitle, miles } from "./format.js";
 
 describe("format", () => {
-  it("loadName: long for cards, short for chart axes", () => {
-    expect(loadName({ label: "A", nickname: "" })).toBe("Load A");
-    expect(loadName({ label: "A", nickname: "CH Robinson" })).toBe("Load A – CH Robinson");
-    expect(loadName({ label: "A", nickname: "CH Robinson" }, { short: true })).toBe("A – CH Robinson");
-    expect(loadName({ label: "B", nickname: "" }, { short: true })).toBe("B");
+  it("names a load by what Dad typed, or its letter", () => {
+    expect(loadTitle({ label: "A", nickname: "" })).toBe("Load A");
+    expect(loadTitle({ label: "A", nickname: "CH Robinson" })).toBe("CH Robinson");
+    expect(loadAxisName({ label: "A", nickname: "CH Robinson" })).toBe("A – CH Robinson");
+    expect(loadAxisName({ label: "B", nickname: "" })).toBe("B");
   });
 
   it("dayCount rounds to 2 places and days() adds the unit", () => {

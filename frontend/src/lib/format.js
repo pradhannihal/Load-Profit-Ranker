@@ -19,10 +19,14 @@ export function days(n) {
   return `${v} ${v === 1 ? "day" : "days"}`;
 }
 
-/** "Load A – CH Robinson" on cards; { short: true } gives "A – CH Robinson" for chart axes. */
-export function loadName(r, { short = false } = {}) {
-  const base = short ? r.label : `Load ${r.label}`;
-  return r.nickname ? `${base} – ${r.nickname}` : base;
+/** The name Dad typed, or "Load A" if he left it blank. */
+export function loadTitle(r) {
+  return r.nickname || `Load ${r.label}`;
+}
+
+/** "A – CH Robinson" for chart axes, where the letter matches the breakdown table. */
+export function loadAxisName(r) {
+  return r.nickname ? `${r.label} – ${r.nickname}` : r.label;
 }
 
 export function miles(n) {

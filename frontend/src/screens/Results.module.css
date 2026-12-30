@@ -1,0 +1,104 @@
+.results,
+.main,
+.side {
+  display: grid;
+  gap: 20px;
+}
+
+.results > *,
+.main > * {
+  min-width: 0;
+}
+
+/* Line the rows' text up with the page edge. */
+.side {
+  gap: 12px;
+  margin: 0 -12px;
+}
+
+.stale {
+  opacity: 0.55;
+}
+
+.staleNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-s);
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.staleNote p {
+  margin: 0;
+}
+
+.why {
+  margin: 0;
+  padding: 0 12px;
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
+
+.why strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.more {
+  border-block: 1px solid var(--line);
+}
+
+.moreBody {
+  display: grid;
+  gap: 28px;
+  padding: 12px 0 24px;
+}
+
+.moreBody > * {
+  min-width: 0;
+}
+
+.new {
+  justify-self: start;
+}
+
+.loading {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.fine {
+  font-size: 0.87rem;
+  color: var(--ink-2);
+}
+
+.fine p {
+  max-width: 70ch;
+  margin: 0 0 6px;
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 40px 0;
+}
+
+.empty p {
+  max-width: 36ch;
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* Computers: the ranking on the left, the truck on the right. */
+@media (min-width: 960px) {
+  .main {
+    grid-template-columns: 400px minmax(0, 1fr);
+    align-items: start;
+    gap: 48px;
+  }
+}

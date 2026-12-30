@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App.jsx";
 import { DEFAULT_SETTINGS } from "./lib/defaults.js";
 import RANK_RESPONSE from "./test/rankResponse.json";
@@ -69,7 +69,7 @@ describe("target line (#5)", () => {
     await screen.findByText(/your load/i);
     fireEvent.click(screen.getByRole("button", { name: /^settings$/i }));
     fireEvent.change(screen.getByLabelText(/lowest profit per day/i), { target: { value: "500" } });
-    fireEvent.click(screen.getByRole("button", { name: /^done$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^results$/i }));
     expect(await screen.findByText(/tap re-rank/i)).toBeTruthy();
     expect(chartTargets.at(-1)).toBe(300);
   });
@@ -92,7 +92,7 @@ describe("settings errors block ranking (#2, #4)", () => {
     expect(screen.getByText("Settings: Enter MPG.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /^settings$/i }));
     fireEvent.change(screen.getByLabelText(/^mpg/i), { target: { value: "7" } });
-    fireEvent.click(screen.getByRole("button", { name: /^done$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^offers$/i }));
     expect(screen.queryByText("Settings: Enter MPG.")).toBeNull();
   });
 
@@ -188,7 +188,7 @@ describe("fuel price while loading (#18)", () => {
     goTo(/^settings$/i);
     const select = screen.getByLabelText(/fuel region/i);
     fireEvent.change(select, { target: { value: select.options[1]?.value ?? "R5" } });
-    goTo(/^done$/i);
+    goTo(/^offers$/i);
     expect(screen.queryByText("$4.000")).toBeNull();
     await act(async () => finishSecond());
     expect(screen.getByText("$5.000")).toBeTruthy();
@@ -218,22 +218,22 @@ describe("leftover state (#21)", () => {
       throw new Error("offline");
     };
     localStorage.clear();
+    goTo(/^offers$/i);
     await clickRank();
     expect(screen.getByText(/server error|offline/i)).toBeTruthy();
     goTo(/new comparison/i);
     expect(screen.queryByText(/server error|offline/i)).toBeNull();
   });
 
-  it("coming back from Settings doesn't scroll to the old results", async () => {
+  it("coming back from Settings doesn't jump to the old results", async () => {
     saveSettings();
-    const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
     render(<App />);
     await clickRank();
     await screen.findByText(/your load/i);
-    expect(scroll).toHaveBeenCalledTimes(1);
     goTo(/^settings$/i);
-    goTo(/^done$/i);
-    expect(scroll).toHaveBeenCalledTimes(1);
+    goTo(/^offers$/i);
+    expect(screen.getByRole("heading", { name: /load offers/i })).toBeTruthy();
+    expect(screen.queryByText(/your load/i)).toBeNull();
   });
 });
 
@@ -252,5 +252,77 @@ describe("diesel price used (#19)", () => {
     render(<App />);
     await clickRank();
     expect(await screen.findByText(/diesel used: \$4\.000 \(your price\)/i)).toBeTruthy();
+  });
+});
+
+describe("a tap on Rank always shows something", () => {
+  let shown;
+  beforeEach(() => {
+    shown = [];
+    vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function () {
+      shown.push(this);
+    });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("opens Results when it works", async () => {
+    saveSettings();
+    render(<App />);
+    await clickRank();
+    expect(screen.getByRole("button", { name: /^results$/i }).getAttribute("aria-current")).toBe("page");
+    expect(shown).toHaveLength(0);
+  });
+
+  it("scrolls to the settings problem", async () => {
+    saveSettings({ payoutPercent: "" });
+    render(<App />);
+    await clickRank();
+    expect(shown.at(-1).textContent).toContain("Enter Your share.");
+  });
+
+  it("scrolls to the note about missing fixed costs, without calling the server", async () => {
+    saveSettings({ fixedCosts: { truckPayment: "" } });
+    render(<App />);
+    await clickRank();
+    expect(rankBodies).toHaveLength(0);
+    expect(shown.at(-1).textContent).toContain("Enter your monthly fixed costs first.");
+  });
+
+  it("scrolls to the load field the server rejected", async () => {
+    saveSettings();
+    server.rank = () => [422, { errors: [{ field: "loads[0].loadedMiles", message: "Loaded miles must be more than 0." }] }];
+    render(<App />);
+    await clickRank();
+    expect(shown.at(-1)).toBe(screen.getByLabelText(/^loaded/i));
+  });
+
+  it("doesn't scroll there again after a trip to Settings", async () => {
+    saveSettings({ payoutPercent: "" });
+    render(<App />);
+    await clickRank();
+    goTo(/^settings$/i);
+    goTo(/^offers$/i);
+    expect(shown).toHaveLength(1);
+  });
+
+  it("goes from Results to the problem when Re-rank is blocked", async () => {
+    saveSettings();
+    render(<App />);
+    await clickRank();
+    goTo(/^settings$/i);
+    fireEvent.change(screen.getByLabelText(/^mpg/i), { target: { value: "" } });
+    goTo(/^results$/i);
+    await clickRank();
+    expect(screen.getByText("Settings: Enter MPG.")).toBeTruthy();
+  });
+});
+
+describe("Results tab before ranking", () => {
+  it("points to Offers", () => {
+    render(<App />);
+    goTo(/^results$/i);
+    expect(screen.getByText(/no results yet/i)).toBeTruthy();
+    goTo(/go to offers/i);
+    expect(screen.getByRole("heading", { name: /load offers/i })).toBeTruthy();
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const VARS = [
   "ink", "ink-2", "line", "profit", "loss",
@@ -10,22 +10,16 @@ function readColors() {
   return Object.fromEntries(VARS.map((v) => [v, css.getPropertyValue(`--${v}`).trim()]));
 }
 
-/** CSS token colors, re-read when the phone switches light/dark. */
+/** The theme's colors for the charts (styles/tokens.css). */
 export function useThemeColors() {
-  const [colors, setColors] = useState(readColors);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => setColors(readColors());
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
+  const [colors] = useState(readColors);
   return colors;
 }
 
 export function baseConfig(c) {
   return {
     background: null,
-    font: "Overpass, system-ui, sans-serif",
+    font: "Geist Variable, system-ui, sans-serif",
     view: { stroke: null },
     axis: {
       labelColor: c["ink-2"],
@@ -35,7 +29,7 @@ export function baseConfig(c) {
       tickColor: c.line,
       labelFontSize: 13,
       titleFontSize: 12,
-      titleFontWeight: 700,
+      titleFontWeight: 400,
     },
     legend: {
       orient: "bottom",
@@ -48,6 +42,6 @@ export function baseConfig(c) {
       title: null,
       labelLimit: 220,
     },
-    text: { color: c.ink, fontSize: 13, fontWeight: 700 },
+    text: { color: c.ink, fontSize: 13, fontWeight: 500 },
   };
 }

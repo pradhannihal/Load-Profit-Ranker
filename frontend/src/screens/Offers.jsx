@@ -1,12 +1,11 @@
 import { useEffect, useRef } from "react";
 import DieselLine from "../components/DieselLine.jsx";
 import LoadCard from "../components/LoadCard.jsx";
-import Results from "../components/Results.jsx";
 import TripContext from "../components/TripContext.jsx";
 import { LETTERS, MAX_LOADS, emptyLoad } from "../lib/defaults.js";
-import styles from "./Compare.module.css";
+import styles from "./Offers.module.css";
 
-export default function Compare({
+export default function Offers({
   settings,
   trip,
   setTrip,
@@ -15,38 +14,39 @@ export default function Compare({
   fuel,
   onRetryFuel,
   regionName,
-  response,
-  target,
-  rankCount,
+  hasResults,
   errors,
+  blockedCount,
+  onBlockedShown,
   stale,
   busy,
   fixedTotal,
-  usingEstimates,
   serverError,
   onRank,
   onRemoveLoad,
   onNewComparison,
   onOpenSettings,
 }) {
-  const resultsRef = useRef(null);
+  const screenRef = useRef(null);
   // The diesel price error shows under the diesel field on this screen, not as a Settings problem.
   const settingsErrors = Object.entries(errors).filter(
     ([f]) => f.startsWith("truckSettings.") && f !== "truckSettings.dieselPrice",
   );
   const generalErrors = Object.entries(errors).filter(([f]) => f === "loads" || f === "");
 
-  // Scroll to the results after each successful rank (rankCount changes only then).
-  // Remember the count at mount so coming back from Settings doesn't scroll to old results.
-  const scrolledFor = useRef(rankCount);
+  // When ranking is blocked, bring the reason into view. It can be far from the Rank button,
+  // and without this a tap on Rank looks like it did nothing.
   useEffect(() => {
-    if (rankCount === scrolledFor.current) return;
-    scrolledFor.current = rankCount;
-    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [rankCount]);
+    if (!blockedCount) return;
+    const reason =
+      screenRef.current?.querySelector("[data-blocked]") ?? screenRef.current?.querySelector('[aria-invalid="true"]');
+    reason?.scrollIntoView({ behavior: "smooth", block: "center" });
+    reason?.focus({ preventScroll: true });
+    onBlockedShown();
+  }, [blockedCount, onBlockedShown]);
 
   return (
-    <div className={styles.screen}>
+    <div ref={screenRef} className={styles.screen}>
       <div className={styles.top}>
         <TripContext trip={trip} onChange={setTrip} errors={errors} maxCycleHours={settings.advanced.maxCycleHours} />
         <DieselLine
@@ -59,38 +59,42 @@ export default function Compare({
         />
       </div>
 
-      <h2 className={styles.loadsHeading}>Load offers</h2>
-      <div className={styles.loads}>
-        {loads.map((load, i) => (
-          <LoadCard
-            key={load.id}
-            letter={LETTERS[i]}
-            index={i}
-            load={load}
-            errors={errors}
-            onChange={(next) => setLoads(loads.map((l) => (l.id === load.id ? next : l)))}
-            onRemove={loads.length > 1 ? () => onRemoveLoad(load.id) : null}
-          />
-        ))}
-        {loads.length < MAX_LOADS && (
-          <button type="button" className={styles.addButton} onClick={() => setLoads([...loads, emptyLoad()])}>
-            + Add load {LETTERS[loads.length]}
-          </button>
-        )}
-      </div>
+      <section className={styles.offers} aria-labelledby="offers-heading">
+        <h2 id="offers-heading">Load offers</h2>
+        <div className={styles.loads}>
+          {loads.map((load, i) => (
+            <LoadCard
+              key={load.id}
+              letter={LETTERS[i]}
+              index={i}
+              load={load}
+              errors={errors}
+              onChange={(next) => setLoads(loads.map((l) => (l.id === load.id ? next : l)))}
+              onRemove={loads.length > 1 ? () => onRemoveLoad(load.id) : null}
+            />
+          ))}
+          {loads.length < MAX_LOADS && (
+            <button type="button" className={styles.addButton} onClick={() => setLoads([...loads, emptyLoad()])}>
+              Add load {LETTERS[loads.length]}
+            </button>
+          )}
+        </div>
+      </section>
 
       {fixedTotal <= 0 && (
-        <div className={styles.callout} role="status">
-          <strong>Enter your monthly fixed costs first.</strong> Truck payment, insurance and so on. Profit per day
-          means nothing without them.
-          <button type="button" className={styles.calloutButton} onClick={onOpenSettings}>
+        <div className={styles.callout} role="status" tabIndex={-1} data-blocked>
+          <p>
+            <strong>Enter your monthly fixed costs first.</strong> Truck payment, insurance and so on. Profit per day
+            means nothing without them.
+          </p>
+          <button type="button" className="button-main" onClick={onOpenSettings}>
             Open Settings
           </button>
         </div>
       )}
 
       {(settingsErrors.length > 0 || generalErrors.length > 0 || serverError) && (
-        <div className={styles.errorBox} role="alert">
+        <div className={styles.errorBox} role="alert" tabIndex={-1} data-blocked>
           {serverError && <p>{serverError}</p>}
           {generalErrors.map(([f, m]) => (
             <p key={f}>{m}</p>
@@ -99,7 +103,7 @@ export default function Compare({
             <p key={f}>Settings: {m}</p>
           ))}
           {settingsErrors.length > 0 && (
-            <button type="button" className={styles.calloutButton} onClick={onOpenSettings}>
+            <button type="button" className="button-main" onClick={onOpenSettings}>
               Fix in Settings
             </button>
           )}
@@ -113,18 +117,14 @@ export default function Compare({
             Fix the diesel price at the top
           </p>
         )}
-        <button type="button" className={styles.rank} onClick={onRank} disabled={busy || fixedTotal <= 0}>
+        <button type="button" className={`button-main ${styles.rank}`} onClick={onRank} disabled={busy}>
           {busy ? "Ranking…" : stale ? "Re-rank" : loads.length > 1 ? "Rank loads" : "Check load"}
         </button>
-        {response && (
+        {hasResults && (
           <button type="button" className={styles.newButton} onClick={onNewComparison}>
             New comparison
           </button>
         )}
-      </div>
-
-      <div ref={resultsRef} className={styles.resultsAnchor}>
-        {response && <Results data={response} target={target} usingEstimates={usingEstimates} stale={stale} />}
       </div>
     </div>
   );

@@ -1,88 +1,92 @@
 .screen {
   display: grid;
-  gap: 14px;
+  gap: 36px;
 }
 
 .intro {
-  margin: 4px 0 0;
+  margin: 0;
   color: var(--ink-2);
-  font-size: 0.95rem;
 }
 
 .card {
   display: grid;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--surface);
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
+  align-content: start;
+  gap: 14px;
 }
 
-.card h2 {
-  margin: 0;
-}
-
-.grid2 {
+.rows {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
 }
 
-.full {
-  grid-column: 1 / -1;
+.select {
+  padding: 6px 0 14px;
+}
+
+.select + .select,
+.rows > :not(.select) + .select {
+  padding-top: 14px;
 }
 
 .total {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
   margin: 0;
-  font-size: 1.1rem;
 }
 
 .error {
   margin: 0;
   color: var(--loss);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .fieldset {
+  display: grid;
+  gap: 8px;
   margin: 0;
   padding: 0;
   border: none;
-  display: grid;
-  gap: 8px;
 }
 
 .fieldset legend {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--ink-2);
   margin-bottom: 6px;
+  padding: 0;
+  font-size: 0.9rem;
+  color: var(--ink-2);
 }
 
 .radio {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: var(--tap);
-  padding: 8px 12px;
-  border: 2px solid var(--line);
-  border-radius: 10px;
-  font-size: 1rem;
-  font-weight: 400;
+  min-height: 56px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  background: var(--fill);
   color: var(--ink);
+  font-size: 1rem;
   cursor: pointer;
 }
 
+.radio:has(input:checked) {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
 .radio input {
-  width: 22px;
-  min-height: 22px;
-  height: 22px;
   flex: none;
-  accent-color: var(--sign-green);
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  accent-color: var(--accent);
 }
 
 .small {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.93rem;
   color: var(--ink-2);
 }
 
@@ -91,32 +95,12 @@
   gap: 8px;
 }
 
-.button {
-  min-height: var(--tap);
-  padding: 8px 16px 6px;
-  border: 2px solid var(--sign-green);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.button:disabled {
-  opacity: 0.5;
-}
-
-@media (max-width: 360px) {
-  .grid2 {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Computers: settings cards in two columns. */
+/* Computers: settings in two columns. */
 @media (min-width: 960px) {
   .screen {
     grid-template-columns: 1fr 1fr;
     align-items: start;
+    column-gap: 64px;
   }
 
   .intro {

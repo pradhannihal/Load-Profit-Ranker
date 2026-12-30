@@ -1,19 +1,16 @@
 .wrap {
   overflow-x: auto;
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85rem;
+  font-size: 0.87rem;
 }
 
 .table th,
 .table td {
-  padding: 8px 6px 6px;
+  padding: 9px 6px;
   text-align: right;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
@@ -24,17 +21,18 @@
 .table thead th:first-child {
   position: sticky;
   left: 0;
+  padding-left: 0;
   background: var(--surface);
 }
 
 .table th[scope="row"] {
   text-align: left;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--ink-2);
 }
 
 .table thead th {
-  font-weight: 800;
+  font-weight: 500;
 }
 
 .table tr:last-child th,
@@ -42,6 +40,8 @@
   border-bottom: none;
 }
 
-.strong td {
-  font-weight: 800;
+.table .strong th,
+.table .strong td {
+  color: var(--ink);
+  font-weight: 600;
 }

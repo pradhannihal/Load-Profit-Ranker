@@ -27,17 +27,14 @@ export default function DieselLine({ fuel, regionName, override, onOverride, onR
         <span className={styles.label}>Diesel</span>
         {usingOverride ? (
           <span className={`${styles.price} num`}>{overrideText} – your price</span>
-        ) : hasPrice ? (
-          <span className={styles.price}>
-            <span className="num">${fuel.price.toFixed(3)}</span>
-            <span className={styles.meta}>
-              {" "}
-              – {regionName}
-              {fuel.asOf && `, as of ${shortDate(fuel.asOf)}`}
-            </span>
-          </span>
         ) : (
-          <span className={styles.price}>—</span>
+          <span className={`${styles.price} num`}>{hasPrice ? `$${fuel.price.toFixed(3)}` : "—"}</span>
+        )}
+        {!usingOverride && hasPrice && (
+          <span className={styles.meta}>
+            {regionName}
+            {fuel.asOf && `, as of ${shortDate(fuel.asOf)}`}
+          </span>
         )}
         <button
           type="button"

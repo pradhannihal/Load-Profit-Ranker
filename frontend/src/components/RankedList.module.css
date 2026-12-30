@@ -1,0 +1,79 @@
+.list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: var(--radius-s);
+  text-align: left;
+}
+
+.row[aria-pressed="true"] {
+  background: var(--fill);
+}
+
+.name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  grid-column: 1;
+  font-size: 0.93rem;
+  color: var(--ink-2);
+}
+
+.amount {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.loss .amount {
+  color: var(--loss);
+}
+
+.warning {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 8px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-size: 0.9rem;
+}
+
+/* The best load */
+.top .row {
+  padding-block: 14px 16px;
+}
+
+.top .name,
+.top .note {
+  grid-column: 1 / -1;
+}
+
+.top .name {
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+}
+
+.top .amount {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin-top: 12px;
+  font-size: clamp(2.6rem, 13.5vw, 3.75rem);
+  letter-spacing: -0.045em;
+}

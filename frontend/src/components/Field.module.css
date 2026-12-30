@@ -8,13 +8,9 @@
   text-overflow: ellipsis;
 }
 
-.unit {
-  font-weight: 400;
-}
-
 .hint,
 .error {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   font-size: 0.85rem;
 }
 
@@ -24,5 +20,33 @@
 
 .error {
   color: var(--loss);
-  font-weight: 700;
+  font-weight: 500;
+}
+
+/* Settings rows: label left, value right, messages underneath. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  align-items: center;
+  column-gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.row .label {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  white-space: normal;
+}
+
+.row input {
+  min-height: var(--tap);
+  text-align: right;
+}
+
+.row .hint,
+.row .error {
+  grid-column: 1 / -1;
+  margin: 2px 0 4px;
 }
