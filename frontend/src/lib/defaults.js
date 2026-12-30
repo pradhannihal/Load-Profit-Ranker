@@ -40,6 +40,9 @@ export const ESTIMATES = {
   "advanced.workingDaysPerMonth": "30",
 };
 
+// Shown until /api/regions answers (backend/core/regions.py).
+export const FALLBACK_REGIONS = [{ code: "R1Z", name: "Lower Atlantic (PADD 1C)" }];
+
 export const DEFAULT_DOCK_WAIT = "2";
 export const MAX_LOADS = 3;
 export const LETTERS = ["A", "B", "C"];
