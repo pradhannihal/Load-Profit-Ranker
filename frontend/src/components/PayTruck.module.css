@@ -1,0 +1,135 @@
+.card {
+  --lit: var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.loss {
+  --lit: var(--loss);
+}
+
+.stage {
+  padding: 18px 18px 14px;
+  background: linear-gradient(var(--surface), #f6f7f8);
+}
+
+.sub {
+  margin: 2px 0 0;
+  font-size: 0.93rem;
+  color: var(--ink-2);
+}
+
+/* Dots on a line, one per part of the pay */
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.steps::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: var(--line);
+}
+
+.steps button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  min-height: 54px;
+  padding: 8px 0 0;
+  border-radius: 8px;
+  font-size: 0.87rem;
+  color: var(--ink-2);
+}
+
+.steps button::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 2px solid #b9bfc7;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.steps button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.steps button[aria-pressed="true"]::before {
+  border: 5px solid var(--lit);
+}
+
+.info {
+  padding: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.infoHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.share {
+  margin: 2px 0 0;
+  color: var(--lit);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.arrows {
+  display: flex;
+  gap: 6px;
+}
+
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--fill);
+}
+
+.facts {
+  margin: 14px 0 0;
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+}
+
+.facts dt {
+  color: var(--ink-2);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+}
+
+@media (min-width: 960px) {
+  .stage {
+    padding: 28px 32px 20px;
+  }
+
+  .info {
+    padding: 22px 32px 26px;
+  }
+}

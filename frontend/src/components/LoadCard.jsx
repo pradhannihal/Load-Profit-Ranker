@@ -14,23 +14,16 @@ export default function LoadCard({ letter, index, load, onChange, onRemove, erro
   return (
     <section className={styles.card} aria-label={`Load ${letter}`}>
       <div className={styles.top}>
-        <span className={styles.letter} aria-hidden="true">
-          {letter}
-        </span>
-        <Field
-          className={styles.nickname}
-          label={`Load ${letter} name (optional)`}
-          kind="text"
-          value={load.nickname}
-          onChange={set("nickname")}
-          placeholder="Broker or lane"
-        />
+        <h3>Load {letter}</h3>
         {onRemove && (
           <button type="button" className={styles.remove} onClick={onRemove} aria-label={`Remove load ${letter}`}>
-            ✕
+            Remove
           </button>
         )}
       </div>
+
+      <Field label="Name (optional)" kind="text" value={load.nickname} onChange={set("nickname")}
+        placeholder="Broker or lane" />
 
       <div className={styles.main}>
         <Field label="Rate" unit="$" value={load.postedRate} onChange={set("postedRate")} placeholder="2400"

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Header from "./components/Header.jsx";
 import { fetchFuel, fetchRegions, rankLoads } from "./lib/api.js";
 import { FALLBACK_REGIONS, defaultTrip, emptyLoad, todayISO } from "./lib/defaults.js";
@@ -6,7 +6,8 @@ import { buildRankRequest, errorsByField, errorsWithoutLoad, fixedCostTotal } fr
 import { mergeSettings, usesEstimates } from "./lib/settings.js";
 import * as storage from "./lib/storage.js";
 import { validateSettings } from "./lib/validate.js";
-import Compare from "./screens/Compare.jsx";
+import Offers from "./screens/Offers.jsx";
+import Results from "./screens/Results.jsx";
 import Settings from "./screens/Settings.jsx";
 import styles from "./App.module.css";
 
@@ -25,7 +26,7 @@ function initialLoads() {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState("compare");
+  const [screen, setScreen] = useState("offers");
   const [settings, setSettings] = useState(initialSettings);
   const [trip, setTrip] = useState(initialTrip);
   const [loads, setLoads] = useState(initialLoads);
@@ -34,8 +35,11 @@ export default function App() {
   const [fuel, setFuel] = useState(null);
   const [fuelAttempt, setFuelAttempt] = useState(0);
   const [response, setResponse] = useState(null);
+  // The ranking before this one, so the results can move from the old order to the new.
+  const [previousResults, setPreviousResults] = useState(null);
+  const [animateResults, setAnimateResults] = useState(false);
   const [rankedBody, setRankedBody] = useState(null);
-  // The target the shown results were ranked with, so the chart line matches the ✓/✗ badges.
+  // The target the shown results were ranked with, so the target line and notes match the ranking.
   const [rankedTarget, setRankedTarget] = useState(null);
   const [errors, setErrors] = useState({});
   // Set once a rank is blocked by bad settings; from then on those errors update live.
@@ -43,6 +47,10 @@ export default function App() {
   const [serverError, setServerError] = useState("");
   const [busy, setBusy] = useState(false);
   const [rankCount, setRankCount] = useState(0);
+  // Goes up when ranking is blocked; Offers then scrolls to the reason and sets it back to 0.
+  const [blockedCount, setBlockedCount] = useState(0);
+  const clearBlocked = useCallback(() => setBlockedCount(0), []);
+  const stopAnimating = useCallback(() => setAnimateResults(false), []);
 
   useEffect(() => storage.save("settings", settings), [settings]);
   useEffect(() => storage.save("trip", trip), [trip]);
@@ -74,10 +82,21 @@ export default function App() {
   const settingsErrors = useMemo(() => validateSettings(settings), [settings]);
   const regionName = regions.find((r) => r.code === settings.fuelRegion)?.name ?? settings.fuelRegion;
 
+  // Results has its own Re-rank button, but every message about what to fix is on Offers.
+  function showBlocked() {
+    setScreen("offers");
+    setBlockedCount((n) => n + 1);
+  }
+
   async function rank() {
     // Bad or missing settings are caught here instead of being replaced by server defaults.
     if (Object.keys(settingsErrors).length) {
       setShowSettingsErrors(true);
+      showBlocked();
+      return;
+    }
+    if (fixedTotal <= 0) {
+      showBlocked();
       return;
     }
     setBusy(true);
@@ -86,15 +105,20 @@ export default function App() {
       const data = await rankLoads(body);
       if (data.errors?.length) {
         setErrors(errorsByField(data.errors));
+        showBlocked();
         return;
       }
       setErrors({});
+      setPreviousResults(response?.results ?? null);
       setResponse(data);
+      setAnimateResults(true);
       setRankedBody(JSON.stringify(body));
       setRankedTarget(body.truckSettings.targetProfitPerDay);
       setRankCount((n) => n + 1);
+      navigate("results");
     } catch (e) {
       setServerError(e.message);
+      showBlocked();
     } finally {
       setBusy(false);
     }
@@ -105,7 +129,7 @@ export default function App() {
     setResponse(null);
     setErrors({});
     setServerError("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    navigate("offers");
   }
 
   function removeLoad(id) {
@@ -123,11 +147,28 @@ export default function App() {
     <>
       <Header screen={screen} onNavigate={navigate} />
       <main className={styles.main}>
-        {screen === "settings" ? (
+        {screen === "settings" && (
           <Settings settings={settings} setSettings={setSettings} regions={regions} fixedTotal={fixedTotal}
             errors={{ ...errors, ...settingsErrors }} />
-        ) : (
-          <Compare
+        )}
+        {screen === "results" && (
+          <Results
+            key={rankCount}
+            data={response}
+            previous={previousResults}
+            animate={animateResults}
+            onAnimated={stopAnimating}
+            target={rankedTarget}
+            usingEstimates={usingEstimates}
+            stale={stale}
+            busy={busy}
+            onRank={rank}
+            onNewComparison={newComparison}
+            onOpenOffers={() => navigate("offers")}
+          />
+        )}
+        {screen === "offers" && (
+          <Offers
             settings={settings}
             trip={trip}
             setTrip={setTrip}
@@ -136,14 +177,13 @@ export default function App() {
             fuel={currentFuel}
             onRetryFuel={() => setFuelAttempt((n) => n + 1)}
             regionName={regionName}
-            response={response}
-            target={rankedTarget}
-            rankCount={rankCount}
+            hasResults={response != null}
             errors={showSettingsErrors ? { ...errors, ...settingsErrors } : errors}
+            blockedCount={blockedCount}
+            onBlockedShown={clearBlocked}
             stale={stale}
             busy={busy}
             fixedTotal={fixedTotal}
-            usingEstimates={usingEstimates}
             serverError={serverError}
             onRank={rank}
             onRemoveLoad={removeLoad}

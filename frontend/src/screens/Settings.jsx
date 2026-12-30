@@ -17,15 +17,15 @@ export default function Settings({ settings, setSettings, regions, fixedTotal, e
   return (
     <div className={styles.screen}>
       <p className={styles.intro}>
-        Set these once. They stay on this phone. Yellow <strong>estimate</strong> tags mark placeholder numbers;
+        Set these once. They stay on this phone. <strong>Estimate</strong> tags mark placeholder numbers;
         replace them with yours.
       </p>
 
       <section className={styles.card}>
-        <h2>Monthly fixed costs ($ per month)</h2>
-        <div className={styles.grid2}>
+        <h2>Monthly fixed costs, $</h2>
+        <div className={styles.rows}>
           {FIXED_COST_ITEMS.map(([key, label]) => (
-            <Field key={key} label={label} value={settings.fixedCosts[key]} onChange={setFixed(key)}
+            <Field row key={key} label={label} value={settings.fixedCosts[key]} onChange={setFixed(key)}
               placeholder="0" error={err(`fixedCosts.${key}`)} />
           ))}
         </div>
@@ -43,8 +43,8 @@ export default function Settings({ settings, setSettings, regions, fixedTotal, e
 
       <section className={styles.card}>
         <h2>Your truck</h2>
-        <div className={styles.grid2}>
-          <div className={styles.full}>
+        <div className={styles.rows}>
+          <div className={styles.select}>
             <label htmlFor="fuel-region">Fuel region (EIA)</label>
             <select id="fuel-region" value={settings.fuelRegion} onChange={(e) => set("fuelRegion")(e.target.value)}>
               {/* Without this, an unknown saved region would look like the first option and couldn't be picked. */}
@@ -60,14 +60,14 @@ export default function Settings({ settings, setSettings, regions, fixedTotal, e
               ))}
             </select>
           </div>
-          <Field label="MPG" value={settings.mpg} onChange={set("mpg")} estimate={est("mpg")} error={err("mpg")} />
-          <Field label="Your share" unit="%" value={settings.payoutPercent}
+          <Field row label="MPG" value={settings.mpg} onChange={set("mpg")} estimate={est("mpg")} error={err("mpg")} />
+          <Field row label="Your share" unit="%" value={settings.payoutPercent}
             onChange={set("payoutPercent")} hint="93 if a dispatcher takes 7%." error={err("payoutPercent")} />
-          <Field label="Maintenance" unit="$/mi" value={settings.maintenanceCpm} onChange={set("maintenanceCpm")}
+          <Field row label="Maintenance" unit="$/mi" value={settings.maintenanceCpm} onChange={set("maintenanceCpm")}
             estimate={est("maintenanceCpm")} error={err("maintenanceCpm")} />
-          <Field label="Tires" unit="$/mi" value={settings.tiresCpm} onChange={set("tiresCpm")}
+          <Field row label="Tires" unit="$/mi" value={settings.tiresCpm} onChange={set("tiresCpm")}
             estimate={est("tiresCpm")} error={err("tiresCpm")} />
-          <Field label="Other" unit="$/mi" value={settings.otherCpm} onChange={set("otherCpm")}
+          <Field row label="Other" unit="$/mi" value={settings.otherCpm} onChange={set("otherCpm")}
             error={err("otherCpm")} />
         </div>
       </section>
@@ -97,15 +97,15 @@ export default function Settings({ settings, setSettings, regions, fixedTotal, e
 
       <details className={styles.card}>
         <summary>Advanced</summary>
-        <div className={styles.grid2}>
-          <Field label="Average speed" unit="mph" value={settings.advanced.avgSpeedMph} onChange={setAdv("avgSpeedMph")}
+        <div className={styles.rows}>
+          <Field row label="Average speed" unit="mph" value={settings.advanced.avgSpeedMph} onChange={setAdv("avgSpeedMph")}
             estimate={est("advanced.avgSpeedMph")} error={err("advanced.avgSpeedMph")} hint="Including stops" />
-          <Field label="Buffer per load" unit="h" value={settings.advanced.bufferHours} onChange={setAdv("bufferHours")}
+          <Field row label="Buffer per load" unit="h" value={settings.advanced.bufferHours} onChange={setAdv("bufferHours")}
             estimate={est("advanced.bufferHours")} error={err("advanced.bufferHours")} hint="Pre-trip, fuel, loading" />
-          <Field label="Days worked/mo" value={settings.advanced.workingDaysPerMonth}
+          <Field row label="Days worked/mo" value={settings.advanced.workingDaysPerMonth}
             onChange={setAdv("workingDaysPerMonth")} estimate={est("advanced.workingDaysPerMonth")}
             error={err("advanced.workingDaysPerMonth")} />
-          <div>
+          <div className={styles.select}>
             <label htmlFor="cycle">Hours-of-service cycle</label>
             <select id="cycle" value={settings.advanced.maxCycleHours}
               onChange={(e) => setAdv("maxCycleHours")(e.target.value)}>
@@ -155,14 +155,14 @@ function Backup({ settings, setSettings }) {
         iPhone Safari can clear saved data. Keep a copy, or add Haul Math to your home screen.
       </p>
       <div className={styles.buttons}>
-        <button type="button" className={styles.button} onClick={copy}>
+        <button type="button" className="button-quiet" onClick={copy}>
           Copy my settings
         </button>
       </div>
       <label htmlFor="restore">Paste a backup to restore</label>
       <textarea id="restore" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
       <div className={styles.buttons}>
-        <button type="button" className={styles.button} onClick={restore} disabled={!text.trim()}>
+        <button type="button" className="button-quiet" onClick={restore} disabled={!text.trim()}>
           Restore settings
         </button>
       </div>

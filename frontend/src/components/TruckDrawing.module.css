@@ -1,0 +1,30 @@
+.truck {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 22px 0 16px;
+  overflow: visible;
+}
+
+.box {
+  cursor: pointer;
+}
+
+.box rect {
+  fill: #e3e6e9;
+  transition: fill 0.35s;
+}
+
+.box path {
+  stroke: #fff;
+  stroke-width: 1.2;
+  opacity: 0.8;
+}
+
+.lit rect {
+  fill: var(--lit);
+}
+
+.lit path {
+  opacity: 0.45;
+}

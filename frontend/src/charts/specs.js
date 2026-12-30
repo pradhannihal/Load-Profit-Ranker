@@ -1,8 +1,7 @@
 // Vega-Lite specs for the results. Each takes the API results (best first) and theme colors.
-import { loadName } from "../lib/format.js";
+import { loadAxisName as name } from "../lib/format.js";
 import { baseConfig } from "./theme.js";
 
-const name = (r) => loadName(r, { short: true });
 const BAR_ROW = 52;
 
 /** Domain from 0 (or the most negative value) to the max, with room for the value labels. */
@@ -27,7 +26,7 @@ const yLoad = (order) => ({
   type: "nominal",
   sort: order,
   title: null,
-  axis: { labelFontWeight: 800, labelFontSize: 15, labelLimit: 120 },
+  axis: { labelFontWeight: 500, labelFontSize: 14, labelLimit: 120 },
 });
 
 /** 1. Profit per day by load, with the target as a dashed line. */
@@ -71,7 +70,7 @@ export function profitPerDaySpec(results, c, target) {
       { data: { values: [{}] }, mark: { type: "rule", strokeDash: [6, 4], strokeWidth: 2, color: c.ink }, encoding: { x: tx } },
       {
         data: { values: [{}] },
-        mark: { type: "text", align: "center", dy: -8, baseline: "bottom", color: c.ink, fontWeight: 800 },
+        mark: { type: "text", align: "center", dy: -8, baseline: "bottom", color: c.ink, fontWeight: 500 },
         encoding: { x: tx, y: { value: 0 }, text: { value: `target $${target}` } },
       },
     );
@@ -147,6 +146,7 @@ export function perMileSpec(results, c) {
             field: "metric",
             type: "nominal",
             scale: { domain: metrics.map((m) => m[0]), range: metrics.map((m) => m[2]) },
+            legend: { columns: 1 }, // two of these side by side don't fit on a phone
           },
           tooltip: [
             { field: "name", title: "Load" },
@@ -187,6 +187,7 @@ export function daysSpec(results, c) {
             field: "segment",
             type: "nominal",
             scale: { domain: segments.map((s) => s[0]), range: segments.map((s) => s[2]) },
+            legend: { columns: 1 },
           },
           order: { field: "order" },
           tooltip: [

@@ -6,6 +6,7 @@ import styles from "./Field.module.css";
  * Labeled input with an inline error. kind: "number" | "text" | "date".
  * Numbers use type="text" + inputMode="decimal": iPhones show the number pad,
  * and the value isn't silently mangled the way type="number" can be.
+ * row: label on the left, value on the right (Settings).
  */
 export default function Field({
   label,
@@ -17,6 +18,7 @@ export default function Field({
   error,
   hint,
   estimate = false,
+  row = false,
   className,
 }) {
   const id = useId();
@@ -26,10 +28,10 @@ export default function Field({
   const describedBy = [error && errorId, showHint && hintId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className={[styles.field, className].filter(Boolean).join(" ")}>
+    <div className={[styles.field, row && styles.row, className].filter(Boolean).join(" ")}>
       <label htmlFor={id} className={styles.label}>
         {label}
-        {unit && <span className={styles.unit}> ({unit})</span>}
+        {unit && <span> ({unit})</span>}
       </label>
       <input
         id={id}

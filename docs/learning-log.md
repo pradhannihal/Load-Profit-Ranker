@@ -80,3 +80,15 @@ Things worth knowing:
 ### In my own words
 <!-- Nihal: using Numeo's blog example (A: $1,500, 500+180 mi; B: $1,460, 520+30 mi), when could A
      still win on profit per day? -->
+
+## New look: white theme and Results screen (2026-12-30)
+
+- Three tabs now: **Offers**, **Results** and **Settings**. Ranking opens Results, so the answer is never below a long form.
+- If ranking is blocked, the app scrolls to the reason. Before, on a phone, a tap on Rank could look like it did nothing.
+- The truck's 40 boxes are the load's pay. `lib/boxes.js` rounds each share down, then gives the leftover boxes
+  to the largest remainders, so they always add up to 40.
+- Rolling numbers use the browser's own `element.animate()`, no library. They are off when the phone asks for reduced motion.
+- Light theme only for now. Dark mode went away with the old road-sign theme.
+
+### In my own words
+<!-- Nihal: why can't we just round each share to the nearest box? (Try 33.3% / 33.3% / 33.3% of 40.) -->

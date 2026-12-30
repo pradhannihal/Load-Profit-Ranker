@@ -1,0 +1,23 @@
+.roller {
+  display: inline-flex;
+  line-height: 1.1;
+}
+
+.window {
+  display: block;
+  height: 1.1em;
+  overflow: hidden;
+}
+
+.reel {
+  display: block;
+}
+
+.roller [data-digit] {
+  display: block;
+  height: 1.1em;
+}
+
+.roller [data-digit]::before {
+  content: attr(data-digit);
+}
