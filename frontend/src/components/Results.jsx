@@ -3,6 +3,8 @@ import Breakdown from "./Breakdown.jsx";
 import ResultCard from "./ResultCard.jsx";
 import styles from "./Results.module.css";
 
+const DIESEL_SOURCE = { manual: "your price", eia: "EIA weekly average", fallback: "fallback estimate" };
+
 const Charts = lazy(() => import("./Charts.jsx"));
 
 export default function Results({ data, target, usingEstimates, stale }) {
@@ -42,6 +44,11 @@ export default function Results({ data, target, usingEstimates, stale }) {
         </div>
       </details>
 
+      {data.diesel && (
+        <p className={styles.disclaimer}>
+          Diesel used: ${data.diesel.price.toFixed(3)} ({DIESEL_SOURCE[data.diesel.source] ?? data.diesel.source})
+        </p>
+      )}
       <p className={styles.disclaimer}>
         Estimates from the numbers you entered, not financial advice. Check the rate con before you book.
         {usingEstimates && " Some settings are still placeholder estimates. Replace them in Settings."}

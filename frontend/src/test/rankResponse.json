@@ -7,6 +7,7 @@
       "driveHours": 18.0,
       "dutyHours": 22.0,
       "restartNeeded": false,
+      "driveDutyDays": 1.6363636363636365,
       "restartDays": 0.0,
       "hosDays": 1.6363636363636365,
       "scheduleDays": 0,

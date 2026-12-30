@@ -90,6 +90,7 @@ class LoadResult:
     drive_hours: float
     duty_hours: float
     restart_needed: bool
+    drive_duty_days: float  # hos_days before the restart and whole-day rounding (for the days chart)
     restart_days: float  # part of hos_days that is the 34-hr restart (0 if none)
     hos_days: float
     schedule_days: int

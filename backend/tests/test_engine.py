@@ -146,6 +146,17 @@ class TestCycleLimit:
         assert results["B"].restart_days == pytest.approx(34 / 24)
         assert results["A"].restart_days == 0
 
+    def test_drive_duty_days_leave_out_restart_and_rounding(self, low_cycle, whole, loads):
+        # For the days chart: B is 2.1818 days of driving and duty, + a 1.4167-day restart, rounded up to 4.
+        b = by_label(rank_loads(low_cycle, whole, loads))["B"]
+        assert b.drive_duty_days == pytest.approx(2.1818, abs=DAYS)
+        assert b.restart_days == pytest.approx(34 / 24)
+        assert b.hos_days == 4
+
+    def test_drive_duty_days_equal_hos_days_without_restart(self, trip, truck, loads):
+        for r in rank_loads(trip, truck, loads).results:
+            assert r.drive_duty_days == pytest.approx(r.hos_days)
+
     def test_whole_mode(self, low_cycle, whole, loads):
         ranking = rank_loads(low_cycle, whole, loads)
         results = by_label(ranking)

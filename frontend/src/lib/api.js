@@ -12,8 +12,17 @@ async function getJSON(url, options) {
   return body;
 }
 
-export function fetchFuel(region) {
-  return getJSON(`/api/fuel?region=${encodeURIComponent(region)}`);
+/** Throws on an unknown region (422) too, so the caller never treats an error body as a price. */
+export async function fetchFuel(region) {
+  let body;
+  try {
+    body = await getJSON(`/api/fuel?region=${encodeURIComponent(region)}`);
+  } catch (e) {
+    e.unreachable = true;
+    throw e;
+  }
+  if (body?.errors?.length) throw new Error(`Unknown fuel region "${region}". Pick your region in Settings.`);
+  return body;
 }
 
 export function fetchRegions() {

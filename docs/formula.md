@@ -115,6 +115,7 @@ These change every time Dad compares loads, so they aren't truck settings.
    - `driveHours = totalMiles / avgSpeedMph`
    - `dutyHours = driveHours + dockWaitHours + bufferHours`
    - `hosDays = max(driveHours / 11, dutyHours / 14)`
+     (also returned unchanged as `driveDutyDays`, before the restart and rounding below. Display only, for the days chart.)
    - **Cycle check:** if `dutyHours > cycleHoursRemaining`, set `restartNeeded = true` and add `restartHours / 24` (1.4167) to `hosDays`
    - If `daysRoundingMode == "whole"`: `hosDays = ceil(hosDays)` (after the restart is added)
 3. **Schedule time:** `scheduleDays = deliveryDate − availableDate` in whole calendar days. Use 0 if there's no delivery date.

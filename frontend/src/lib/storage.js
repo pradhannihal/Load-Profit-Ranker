@@ -10,7 +10,8 @@ const KEYS = {
 export function load(name, fallback) {
   try {
     const raw = localStorage.getItem(KEYS[name]);
-    return raw ? JSON.parse(raw) : fallback;
+    const value = raw ? JSON.parse(raw) : null;
+    return value ?? fallback;
   } catch {
     return fallback;
   }
