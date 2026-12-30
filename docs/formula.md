@@ -8,7 +8,7 @@
 
 - This file is the **source of truth for the calculation engine**. Plan v1 only (§2–§5). Everything in §7 marked *Deferred* or *Removed* is out of scope. Do not implement it.
 - The engine must be a **pure module**: numbers in, results out. No UI, no network calls, no routing API inside it. Miles arrive as plain numbers from a separate routing layer.
-- Put every constant and default in **one config object**. Every default must be overridable from the truck settings.
+- Put every constant and default in **one config object**. Every estimate and default must be overridable from the truck settings, **except the FMCSA hours-of-service limits** (`maxDriveHours`, `maxDutyHours`, `restartHours`, §3d). Those are federal rules, not Dad's choices, so the app doesn't offer them. The cycle (`maxCycleHours`) is a choice between the two federal rules, 70/8 or 60/7.
 - Use the worked example in §6 as **unit-test fixtures**. Results must match within ±$0.01 (or ±0.0001 for day counts).
 - Keep full precision through the math. Round only for display.
 - Produce a plan for review before writing any code.
@@ -76,7 +76,7 @@ These change every time Dad compares loads, so they aren't truck settings.
 | `postedRate` | $ | typed | yes | — |
 | `pickupDate` | date | typed | no | — (validation only in v1) |
 | `deliveryDate` | date | typed | no | — (drives `scheduleDays`) |
-| `dockWaitHours` | hours | typed | no | 2 *(estimate)* |
+| `dockWaitHours` | hours | typed | no | 2 *(estimate, not a rule: Dad can change it on each load)* |
 | `tolls` | $ | typed | no | 0 |
 
 ### 3c. Truck settings (set once, editable)
@@ -106,6 +106,8 @@ These change every time Dad compares loads, so they aren't truck settings.
 | `bufferHours` | 2 | **Estimate:** pre-trip inspection, fueling, actual load/unload time beyond the dock wait |
 | `workingDaysPerMonth` | 30 | **Placeholder.** Should be the number of days Dad actually works per month (§8 Q6) |
 
+`maxDriveHours`, `maxDutyHours` and `restartHours` are fixed federal rules: the app doesn't let Dad change them. `avgSpeedMph`, `bufferHours`, `workingDaysPerMonth` and `maxCycleHours` (70 or 60) are under Settings → Advanced. The dock wait is an estimate entered per load (§3b).
+
 ---
 
 ## 4. Calculation steps (in order)
@@ -119,7 +121,7 @@ These change every time Dad compares loads, so they aren't truck settings.
    - **Cycle check:** if `dutyHours > cycleHoursRemaining`, set `restartNeeded = true` and add `restartHours / 24` (1.4167) to `hosDays`
    - If `daysRoundingMode == "whole"`: `hosDays = ceil(hosDays)` (after the restart is added)
 3. **Schedule time:** `scheduleDays = deliveryDate − availableDate` in whole calendar days. Use 0 if there's no delivery date.
-4. **Days used:** `daysUsed = max(hosDays, scheduleDays)`. Record which one won (`"hos"` or `"schedule"`) so the UI can say "tied up waiting for the delivery appointment."
+4. **Days used:** `daysUsed = max(hosDays, scheduleDays)`. Record which one won (`"hos"` or `"schedule"`) so the UI can say "tied up waiting for the delivery appointment." On a tie, record `"schedule"`: the appointment holds the truck just as long.
 5. **Revenue:** `grossRevenue = postedRate × payoutPercent / 100`
 6. **Variable costs:**
    - `fuelCost = totalMiles / mpg × dieselPrice`
@@ -130,7 +132,7 @@ These change every time Dad compares loads, so they aren't truck settings.
 9. **Target:** `meetsTarget = profitPerDay >= targetProfitPerDay`, or null if no target is set.
 10. **Outputs per load:** `netProfit`, `profitPerDay`, `profitPerMile`, `boardRate`, `daysUsed`, `daysBoundBy`, `restartNeeded`, `meetsTarget`, warnings (§5), plus the full cost breakdown (fuel, per-mile, tolls, fixed)
 11. **Rank:** sort by `profitPerDay` descending, using `profitPerMile` as the tie-breaker. Flag any load with `netProfit < 0` as **"Loses money."** Mark the winner.
-12. **Why it won:** for the winner and the runner-up, divide each line (revenue, fuel, per-mile, tolls, fixed) by that load's `daysUsed`. Show the 2 lines where the winner's per-day advantage is largest. Per-day, not raw dollars, so the explanation agrees with the ranking.
+12. **Why it won:** for the winner and the runner-up, divide each line (revenue, fuel, per-mile, tolls, fixed) by that load's `daysUsed`. Show the 2 lines where the winner's per-day advantage is largest. Per-day, not raw dollars, so the explanation agrees with the ranking. Skip a line whose advantage is under $0.005/day: it would show as $0.00 and is only rounding noise.
 
 ---
 
@@ -141,7 +143,9 @@ These change every time Dad compares loads, so they aren't truck settings.
 | `loadedMiles <= 0` | Error: routing failed or same pickup/drop-off |
 | `deadheadMiles < 0` | Error |
 | `mpg <= 0` or `dieselPrice <= 0` | Error in settings |
-| `monthlyFixedCosts` missing | Block results and prompt Dad to enter it |
+| `monthlyFixedCosts` missing or 0 | Block results and prompt Dad to enter it |
+| `monthlyFixedCosts < 0` | Error: "Monthly fixed costs can't be negative." |
+| Any number that is NaN or Infinity | Error: "Must be a number." |
 | `deliveryDate < availableDate` | Error |
 | `pickupDate > deliveryDate` | Error |
 | `payoutPercent` outside 1–100 | Error |

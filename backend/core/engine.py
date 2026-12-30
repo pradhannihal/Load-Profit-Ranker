@@ -14,6 +14,8 @@ from core.validation import validate
 # Lines that make up net profit. Revenue counts for the load; the rest count against it.
 _REVENUE_LINE = "gross_revenue"
 _LINES = tuple(f.name for f in fields(LineItems))
+# A reason has to show as at least $0.01/day; smaller "advantages" are float noise (review #14).
+_MIN_REASON_PER_DAY = 0.005
 
 
 def compute_load(
@@ -23,7 +25,10 @@ def compute_load(
     config: EngineConfig = DEFAULTS,
     warnings: tuple[Issue, ...] = (),
 ) -> LoadResult:
-    """Compute one load. Assumes the inputs already passed validate()."""
+    """Compute one load. Raises ValueError if the inputs don't pass validate()."""
+    errors, _ = validate(trip, truck, [load], config)
+    if errors:
+        raise ValueError("; ".join(e.message for e in errors))
     # 1. Miles
     total_miles = load.deadhead_miles + load.loaded_miles
 
@@ -52,7 +57,8 @@ def compute_load(
     schedule_days = (load.delivery_date - trip.available_date).days if load.delivery_date else 0
 
     # 4. Days used
-    if schedule_days > hos_days:
+    # On a tie the delivery appointment holds the truck just as much, so say so (review #22).
+    if schedule_days >= hos_days:
         days_used, days_bound_by = float(schedule_days), "schedule"
     else:
         days_used, days_bound_by = float(hos_days), "hos"
@@ -108,7 +114,7 @@ def why_it_won(winner: LoadResult, runner_up: LoadResult, top: int = 2) -> tuple
         w = getattr(winner.lines, line) / winner.days_used
         r = getattr(runner_up.lines, line) / runner_up.days_used
         advantage = w - r if line == _REVENUE_LINE else r - w
-        if advantage > 0:
+        if advantage >= _MIN_REASON_PER_DAY:
             why.append(WhyLine(line, w, r, advantage))
     why.sort(key=lambda x: x.advantage_per_day, reverse=True)
     return tuple(why[:top])

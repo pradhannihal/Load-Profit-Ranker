@@ -154,3 +154,19 @@ def test_name_mapping():
     assert field_to_json("loads[1].pickup_date") == "loads[1].pickupDate"
     assert field_to_json("truck_settings.mpg") == "truckSettings.mpg"
     assert field_to_json("config.working_days_per_month") == "truckSettings.advanced.workingDaysPerMonth"
+
+
+class TestNotFinite:
+    """JSON from Python and some clients can carry NaN/Infinity; they must be errors (review #3)."""
+
+    @pytest.mark.parametrize("token", ["NaN", "Infinity", "-Infinity"])
+    def test_rank_rejects_non_finite_numbers(self, client, token):
+        import json
+
+        body = body_with()
+        body["loads"][0]["deadheadMiles"] = "__X__"
+        raw = json.dumps(body).replace('"__X__"', token)
+        resp = client.post("/api/rank", data=raw, content_type="application/json")
+        assert resp.status_code == 422
+        errors = resp.get_json()["errors"]
+        assert {"field": "loads[0].deadheadMiles", "message": "Must be a number."}.items() <= errors[0].items()

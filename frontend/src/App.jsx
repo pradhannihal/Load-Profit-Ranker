@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import Header from "./components/Header.jsx";
 import { fetchFuel, fetchRegions, rankLoads } from "./lib/api.js";
-import { DEFAULT_SETTINGS, ESTIMATES, defaultTrip, emptyLoad, todayISO } from "./lib/defaults.js";
+import { DEFAULT_SETTINGS, ESTIMATES, FALLBACK_REGIONS, defaultTrip, emptyLoad, todayISO } from "./lib/defaults.js";
 import { buildRankRequest, errorsByField, errorsWithoutLoad, fixedCostTotal } from "./lib/request.js";
 import * as storage from "./lib/storage.js";
 import { validateSettings } from "./lib/validate.js";
 import Compare from "./screens/Compare.jsx";
 import Settings from "./screens/Settings.jsx";
 import styles from "./App.module.css";
-
-const FALLBACK_REGIONS = [{ code: "R1Z", name: "Lower Atlantic (PADD 1C)" }];
 
 function initialSettings() {
   const saved = storage.load("settings", {});

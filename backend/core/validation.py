@@ -5,6 +5,9 @@ The "needs a 34-hr restart" warning depends on computed duty hours, so the
 engine adds it, not this module.
 """
 
+import math
+from dataclasses import fields
+
 from core.config import EngineConfig
 from core.models import Issue, LoadInput, TripContext, TruckSettings
 
@@ -15,9 +18,23 @@ def _error(code: str, field: str, message: str) -> Issue:
     return Issue("error", code, field, message)
 
 
+def _not_finite(obj, names: list[str], prefix: str) -> list[Issue]:
+    """NaN and Infinity pass every <, <=, > check below, so catch them first."""
+    errors = []
+    for name in names:
+        value = getattr(obj, name)
+        if isinstance(value, float) and not math.isfinite(value):
+            errors.append(_error("not_a_number", f"{prefix}.{name}", "Must be a number."))
+    return errors
+
+
+def _numbers(cls) -> list[str]:
+    return [f.name for f in fields(cls) if "float" in str(f.type)]
+
+
 def _check_config(config: EngineConfig) -> list[Issue]:
     # These are user-editable under Settings > Advanced, and the math divides by them.
-    errors = []
+    errors = _not_finite(config, _numbers(EngineConfig), "config")
     positive = {
         "avg_speed_mph": "Average speed",
         "max_drive_hours": "Max driving hours",
@@ -40,13 +57,15 @@ def _check_config(config: EngineConfig) -> list[Issue]:
 
 
 def _check_settings(truck: TruckSettings) -> list[Issue]:
-    errors = []
     f = "truck_settings"
+    errors = _not_finite(truck, _numbers(TruckSettings), f)
     if truck.mpg <= 0:
         errors.append(_error("must_be_positive", f"{f}.mpg", "MPG must be more than 0."))
     if truck.diesel_price <= 0:
         errors.append(_error("must_be_positive", f"{f}.diesel_price", "Diesel price must be more than 0."))
-    if truck.monthly_fixed_costs is None or truck.monthly_fixed_costs <= 0:
+    fixed = truck.monthly_fixed_costs
+    # $0 counts as not entered yet (Nihal's choice, review #15); negative is its own mistake.
+    if fixed is None or fixed == 0:
         errors.append(
             _error(
                 "fixed_costs_missing",
@@ -54,6 +73,8 @@ def _check_settings(truck: TruckSettings) -> list[Issue]:
                 "Enter your monthly fixed costs in Settings. Profit per day means nothing without them.",
             )
         )
+    elif fixed < 0:
+        errors.append(_error("negative", f"{f}.monthly_fixed_costs", "Monthly fixed costs can't be negative."))
     for name in ("maintenance_cpm", "tires_cpm", "other_cpm"):
         if getattr(truck, name) < 0:
             errors.append(_error("negative", f"{f}.{name}", "Per-mile costs can't be negative."))
@@ -68,6 +89,8 @@ def _check_settings(truck: TruckSettings) -> list[Issue]:
 
 def _check_trip(trip: TripContext, config: EngineConfig) -> list[Issue]:
     c = trip.cycle_hours_remaining
+    if not_finite := _not_finite(trip, ["cycle_hours_remaining"], "trip_context"):
+        return not_finite
     if c is not None and not 0 <= c <= config.max_cycle_hours:
         return [
             _error(
@@ -82,8 +105,10 @@ def _check_trip(trip: TripContext, config: EngineConfig) -> list[Issue]:
 def _check_load(
     i: int, load: LoadInput, trip: TripContext, config: EngineConfig, check_pickup: bool
 ) -> tuple[list[Issue], list[Issue]]:
-    errors, warnings = [], []
     f = f"loads[{i}]"
+    errors, warnings = _not_finite(load, _numbers(LoadInput), f), []
+    if errors:
+        return errors, warnings
     if load.loaded_miles <= 0:
         errors.append(_error("must_be_positive", f"{f}.loaded_miles", "Loaded miles must be more than 0."))
     if load.deadhead_miles < 0:
