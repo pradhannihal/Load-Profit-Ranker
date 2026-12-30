@@ -67,6 +67,12 @@
   background: linear-gradient(to top, var(--bg) 75%, transparent);
 }
 
+.actionError {
+  margin: 0;
+  color: var(--loss);
+  font-weight: 700;
+}
+
 .rank {
   min-height: 60px;
   border: 3px solid var(--sign-green-ink);
