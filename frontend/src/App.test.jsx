@@ -161,6 +161,18 @@ describe("diesel price error (#7)", () => {
     expect(screen.queryByText(/^Settings: Diesel/)).toBeNull();
     expect(screen.queryByRole("button", { name: /fix in settings/i })).toBeNull();
   });
+
+  it("says where to fix it, next to the Rank button", async () => {
+    saveSettings();
+    localStorage.setItem("haulmath.trip.v1", JSON.stringify({ dieselOverride: "0" }));
+    server.rank = () => [422, { errors: [{ field: "truckSettings.dieselPrice", message: "Diesel price must be more than 0." }] }];
+    render(<App />);
+    await clickRank();
+    const note = screen.getByText("Fix the diesel price at the top");
+    const rankButton = screen.getByRole("button", { name: /check load|rank|re-rank/i });
+    expect(note.parentElement).toBe(rankButton.parentElement);
+    expect(screen.queryByRole("button", { name: /fix in settings/i })).toBeNull();
+  });
 });
 
 describe("fuel price while loading (#18)", () => {
