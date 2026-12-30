@@ -1,52 +1,69 @@
 .map {
   position: absolute;
   inset: 0;
-  z-index: 0; /* keeps Leaflet's own layers under the cards */
-  background: #e9edf1;
+  z-index: 0; /* keeps Mapbox's own layers under the cards */
+  background: #f7f8fa;
+}
+
+.map :global(.mapboxgl-map) {
   font-family: var(--font);
 }
 
-/* Softer map colors, so the route stands out and the look stays white. */
-.tiles {
-  filter: saturate(0.45) brightness(1.06);
+.stop {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border: 4px solid;
+  border-radius: 50%;
+  background: #fff;
 }
 
 .name {
-  padding: 2px 8px;
-  border: 0;
+  position: absolute;
+  padding: 3px 8px;
   border-radius: 7px;
+  background: #fff;
   box-shadow: 0 1px 4px rgb(21 24 28 / 25%);
   color: var(--ink);
   font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
-.name::before {
-  display: none;
+.above {
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.below {
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.right {
+  top: 50%;
+  left: 34px;
+  transform: translateY(-50%);
 }
 
 .truck {
   display: block;
-  margin: -23px 0 0 -23px;
 }
 
-.map :global(.leaflet-bar) {
-  border: 0;
-  border-radius: 10px;
-  box-shadow: 0 1px 4px rgb(21 24 28 / 25%);
-  overflow: hidden;
-}
-
-.map :global(.leaflet-bar a) {
+.map :global(.mapboxgl-ctrl-group button) {
   width: 44px;
   height: 44px;
-  line-height: 44px;
-  color: var(--ink);
 }
 
-/* On phones the ranking card covers the bottom of the map; the map credit must stay readable. */
+/* On phones the ranking card covers the bottom of the map; Mapbox's logo and credit must stay visible. */
 @media (max-width: 959px) {
-  .map :global(.leaflet-bottom) {
+  .map :global(.mapboxgl-ctrl-bottom-right) {
     bottom: 46px;
+  }
+
+  .map :global(.mapboxgl-ctrl-top-right) {
+    display: none; /* pinch or double-tap instead */
   }
 }

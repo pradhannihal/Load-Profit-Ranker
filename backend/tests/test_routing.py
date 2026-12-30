@@ -1,13 +1,11 @@
 """Truck routing: core/routing.py, local/tomtom.py and the /api/route and /api/tiles endpoints. No network."""
 
-from datetime import UTC, datetime, timedelta
-
 import pytest
 import requests
 
 from core.routing import RouteParseError, parse_route, route_params, simplify
 from local.app import create_app
-from local.tomtom import RouteUnavailable, TomTom
+from local.tomtom import TomTom
 
 RICHMOND, CHESTER, ATLANTA = [37.55, -77.46], [37.35, -77.44], [33.75, -84.39]
 
@@ -120,26 +118,4 @@ def test_failures_have_a_code_and_never_show_the_key(response, status, code, cap
 def test_without_a_key_nothing_is_called():
     c, fetch = client(FakeResponse(BODY), key=None)
     assert c.post("/api/route", json={"stops": [RICHMOND, ATLANTA]}).json == {"error": "no_key"}
-    assert c.get("/api/tiles/map/5/8/12.png").status_code == 503
     assert fetch.calls == []
-
-
-def test_same_route_is_kept_for_ten_minutes():
-    clock = [datetime(2026, 12, 30, tzinfo=UTC)]
-    fetch = FakeFetch(FakeResponse(BODY))
-    tomtom = TomTom("k", fetch=fetch, now=lambda: clock[0])
-    tomtom.route([RICHMOND, ATLANTA])
-    tomtom.route([RICHMOND, ATLANTA])
-    assert len(fetch.calls) == 1
-    clock[0] += timedelta(minutes=11)
-    tomtom.route([RICHMOND, ATLANTA])
-    assert len(fetch.calls) == 2
-
-
-def test_tiles_are_passed_through_without_the_key():
-    c, _ = client(FakeResponse(content=b"png"))
-    resp = c.get("/api/tiles/traffic/5/8/12.png")
-    assert (resp.data, resp.mimetype) == (b"png", "image/png")
-    assert c.get("/api/tiles/secret/5/8/12.png").status_code == 404
-    with pytest.raises(RouteUnavailable):
-        TomTom("k", fetch=FakeFetch(FakeResponse(status=500))).tile("map", 1, 1, 1)

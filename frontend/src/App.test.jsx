@@ -13,6 +13,18 @@ vi.mock("./components/Charts.jsx", () => ({
   },
 }));
 
+// jsdom can't draw maps (no WebGL).
+let mapCrash = false;
+vi.mock("react-map-gl/mapbox", () => {
+  const Show = ({ children }) => {
+    if (mapCrash) throw new Error("map crashed");
+    return children ?? null;
+  };
+  const Nothing = () => null;
+  return { Map: Show, Marker: Show, Source: Show, Layer: Nothing, NavigationControl: Nothing,
+    AttributionControl: Nothing, useMap: () => ({}) };
+});
+
 let rankBodies;
 let routeBodies;
 // Each test can swap what the fake server answers. A handler returns [status, body] or throws.
@@ -334,6 +346,9 @@ describe("Results tab before ranking", () => {
 });
 
 describe("route map", () => {
+  beforeEach(() => vi.stubEnv("VITE_MAPBOX_TOKEN", "pk.test"));
+  afterEach(() => vi.unstubAllEnvs());
+
   const LEG = { miles: 530, minutes: 510, trafficDelayMinutes: 12, points: [[37.35, -77.44], [33.75, -84.39]] };
   const withCities = (extra) => {
     saveSettings();
@@ -364,6 +379,28 @@ describe("route map", () => {
     expect(await screen.findByText(message)).toBeTruthy();
     expect(screen.queryByRole("region", { name: /truck route/i })).toBeNull();
     expect(screen.getAllByText("$671.34").length).toBeGreaterThan(0);
+  });
+
+  it("asks for a Mapbox token, and doesn't look up a route it can't show", async () => {
+    vi.stubEnv("VITE_MAPBOX_TOKEN", "");
+    withCities();
+    render(<App />);
+    await clickRank();
+    expect(await screen.findByText(/needs a Mapbox token/)).toBeTruthy();
+    expect(routeBodies).toHaveLength(0);
+  });
+
+  it("keeps the ranking on screen when the map crashes", async () => {
+    mapCrash = true;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    withCities();
+    server.route = () => [200, { legs: [LEG], attribution: "© TomTom" }];
+    render(<App />);
+    await clickRank();
+    expect(await screen.findByText(/couldn't load the map/i)).toBeTruthy();
+    expect(screen.getAllByText("$671.34").length).toBeGreaterThan(0);
+    mapCrash = false;
+    vi.restoreAllMocks();
   });
 
   it("still ranks loads saved without cities, and says how to get a map", async () => {

@@ -4,6 +4,8 @@ import PayTruck from "../components/PayTruck.jsx";
 import RankedList from "../components/RankedList.jsx";
 import { findCity } from "../lib/cities.js";
 import { driveTime, loadTitle, miles, money } from "../lib/format.js";
+import MapBoundary from "../components/MapBoundary.jsx";
+import { mapToken } from "../lib/mapToken.js";
 import { useCities } from "../lib/useCities.js";
 import { useRoute } from "../lib/useRoute.js";
 import styles from "./Results.module.css";
@@ -22,7 +24,10 @@ const Charts = lazy(() => import("../components/Charts.jsx"));
 const RoadMap = lazy(() => import("../components/RoadMap.jsx"));
 
 const ROUTE_PROBLEM = {
-  no_key: "The map needs a TomTom key in backend/.env. The profit above doesn't depend on it.",
+  no_token: "The map needs a Mapbox token in frontend/.env.local. The profit above doesn't depend on it.",
+  bad_token: "Mapbox didn't accept the token in frontend/.env.local. The profit above doesn't depend on it.",
+  no_map: "Couldn't load the map. The profit above doesn't depend on it.",
+  no_key: "The truck route needs a TomTom key in backend/.env. The profit above doesn't depend on it.",
   no_route: "No road route found for this truck. Check the cities in Offers.",
   unreachable: "Couldn't get the truck route right now. The profit above doesn't depend on it.",
 };
@@ -66,7 +71,10 @@ export default function Results({
   const towns = useMemo(() => townsByLoad(request, cities), [request, cities]);
   const shownLabel = data?.results.some((r) => r.label === selected) ? selected : data?.results[0]?.label;
   const lane = towns[shownLabel] ?? null;
-  const { status, route, error } = useRoute(lane);
+  const token = mapToken();
+  const [mapFailure, setMapFailure] = useState(null);
+  const { status, route, error: routeError } = useRoute(token && !mapFailure ? lane : null);
+  const error = lane && !token ? "no_token" : mapFailure ?? routeError;
 
   if (!data) {
     return (
@@ -105,9 +113,11 @@ export default function Results({
         {showMap && (
           <div className={styles.map}>
             {route && (
-              <Suspense fallback={null}>
-                <RoadMap route={route} />
-              </Suspense>
+              <MapBoundary onFail={setMapFailure}>
+                <Suspense fallback={null}>
+                  <RoadMap route={route} onFail={setMapFailure} />
+                </Suspense>
+              </MapBoundary>
             )}
             <p className={styles.mapNote} role="status">
               {status === "loading" ? "Finding the truck route…" : routeSummary(route)}

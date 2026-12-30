@@ -96,7 +96,10 @@ Things worth knowing:
 ## Route map (2026-12-30)
 
 - Each load has a pickup and a drop-off city. If we know both, Results shows the truck route on a map.
-- The browser asks our backend (`/api/route`, `/api/tiles`), and the backend asks TomTom. That keeps the key off the phone.
+- Two services: Mapbox draws the map (in the browser), TomTom finds the truck's road (through our backend, `/api/route`).
+- The TomTom key is secret, so it stays on the backend. The Mapbox token is public by design, like a visitor badge.
+- The look of the map (colors, labels, line, truck) is all in `frontend/src/mapLook.js`.
+- If the map breaks, `MapBoundary` catches it, so the ranking stays on screen.
 - TomTom gets the truck's size (13'6", 80,000 lb, 53 ft trailer), so it avoids roads closed to that truck, and uses traffic right now.
 - If there's no route, the app says why. It never draws a made-up line.
 - A long route has tens of thousands of points. `core/routing.py` drops the ones that don't change the shape (Douglas-Peucker).
@@ -105,4 +108,4 @@ Things worth knowing:
 - The profit still uses the typed miles, not the route's.
 
 ### In my own words
-<!-- Nihal: why does the phone ask our backend for the map instead of asking TomTom directly? -->
+<!-- Nihal: why does the TomTom key stay on the backend when the Mapbox token doesn't? -->
