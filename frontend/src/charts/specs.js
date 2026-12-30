@@ -1,7 +1,8 @@
 // Vega-Lite specs for the results. Each takes the API results (best first) and theme colors.
+import { loadName } from "../lib/format.js";
 import { baseConfig } from "./theme.js";
 
-const name = (r) => (r.nickname ? `${r.label} – ${r.nickname}` : r.label);
+const name = (r) => loadName(r, { short: true });
 const BAR_ROW = 52;
 
 /** Domain from 0 (or the most negative value) to the max, with room for the value labels. */

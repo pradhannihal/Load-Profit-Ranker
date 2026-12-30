@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Header from "./components/Header.jsx";
 import { fetchFuel, fetchRegions, rankLoads } from "./lib/api.js";
-import { DEFAULT_SETTINGS, ESTIMATES, FALLBACK_REGIONS, defaultTrip, emptyLoad, todayISO } from "./lib/defaults.js";
+import { FALLBACK_REGIONS, defaultTrip, emptyLoad, todayISO } from "./lib/defaults.js";
 import { buildRankRequest, errorsByField, errorsWithoutLoad, fixedCostTotal } from "./lib/request.js";
+import { mergeSettings, usesEstimates } from "./lib/settings.js";
 import * as storage from "./lib/storage.js";
 import { validateSettings } from "./lib/validate.js";
 import Compare from "./screens/Compare.jsx";
@@ -10,13 +11,7 @@ import Settings from "./screens/Settings.jsx";
 import styles from "./App.module.css";
 
 function initialSettings() {
-  const saved = storage.load("settings", {});
-  return {
-    ...DEFAULT_SETTINGS,
-    ...saved,
-    fixedCosts: { ...DEFAULT_SETTINGS.fixedCosts, ...saved.fixedCosts },
-    advanced: { ...DEFAULT_SETTINGS.advanced, ...saved.advanced },
-  };
+  return mergeSettings(storage.load("settings", {}));
 }
 
 function initialTrip() {
@@ -75,10 +70,7 @@ export default function App() {
   const fixedTotal = fixedCostTotal(settings.fixedCosts);
   const body = useMemo(() => buildRankRequest(settings, trip, loads), [settings, trip, loads]);
   const stale = response != null && JSON.stringify(body) !== rankedBody;
-  const usingEstimates = Object.keys(ESTIMATES).some((path) => {
-    const value = path.startsWith("advanced.") ? settings.advanced[path.slice(9)] : settings[path];
-    return value === ESTIMATES[path];
-  });
+  const usingEstimates = usesEstimates(settings);
   const settingsErrors = useMemo(() => validateSettings(settings), [settings]);
   const regionName = regions.find((r) => r.code === settings.fuelRegion)?.name ?? settings.fuelRegion;
 
@@ -86,7 +78,7 @@ export default function App() {
     // Bad or missing settings are caught here instead of being replaced by server defaults.
     if (Object.keys(settingsErrors).length) {
       setShowSettingsErrors(true);
-      return false;
+      return;
     }
     setBusy(true);
     setServerError("");
@@ -94,17 +86,15 @@ export default function App() {
       const data = await rankLoads(body);
       if (data.errors?.length) {
         setErrors(errorsByField(data.errors));
-        return false;
+        return;
       }
       setErrors({});
       setResponse(data);
       setRankedBody(JSON.stringify(body));
       setRankedTarget(body.truckSettings.targetProfitPerDay);
       setRankCount((n) => n + 1);
-      return true;
     } catch (e) {
       setServerError(e.message);
-      return false;
     } finally {
       setBusy(false);
     }

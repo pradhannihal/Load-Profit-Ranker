@@ -1,6 +1,7 @@
 """Local dev API (Flask). Thin adapter: HTTP <-> handlers/mapping.py <-> core/.
 
-Run from backend/:  flask --app local.app run --debug   (Flask finds create_app())
+Run from backend/:  flask --app local.app run --port 5001 --debug   (Flask finds create_app())
+Port 5001 because macOS uses 5000 for AirPlay; vite.config.js proxies /api there.
 The Vite dev server proxies /api to this port, so the phone only needs Vite.
 """
 

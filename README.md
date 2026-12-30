@@ -7,7 +7,7 @@ Built for my dad and a few of his trucking contacts.
 The board rate a broker advertises (`$3.80/mi`) can hide a load that ties up the truck for 3 days.
 Haul Math shows what's actually left per day, and why one load beats another.
 
-> **Status:** Release 1, running locally (no AWS yet). The defaults are placeholders until Dad's
+> **Status:** Release 1 in progress. M1–M3 run locally; the AWS deploy (M4, tag `v0.1`) isn't done yet. The defaults are placeholders until Dad's
 > real numbers are in (see `docs/dad-interview.md`). **Estimates only, not financial advice.**
 
 ## How the math works
@@ -43,8 +43,8 @@ The phone only talks to Vite, which forwards `/api` to Flask.
 
 **Tests and lint:**
 ```bash
-cd backend && pytest && ruff check . && ruff format --check .
-cd frontend && npm run lint && npm test && npm run build
+(cd backend && pytest && ruff check . && ruff format --check .)
+(cd frontend && npm run lint && npm test && npm run build)
 ```
 CI runs all of these on every pull request.
 
@@ -55,7 +55,7 @@ backend/handlers/   JSON <-> engine mapping (the only camelCase/snake_case bound
 backend/local/      Flask dev API + EIA fuel cache
 backend/tests/      pytest, incl. every docs/formula.md §6 worked example
 frontend/src/       React (Vite) + CSS Modules + Vega-Lite charts
-docs/               formula, plan notes, learning log, Dad interview sheet
+docs/               formula, learning log, Dad interview sheet, ideas, competitor notes, session handoffs
 ```
 
 ## Configuration & secrets

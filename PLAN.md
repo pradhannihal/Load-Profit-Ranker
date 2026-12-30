@@ -4,7 +4,7 @@
 > target) by **profit per day of truck time**, using an owner-operator's real
 > costs and current diesel prices. Built for my dad and a few of his trucking contacts.
 
-Status: M1–M3 built locally, plus a wide layout for computers (placeholder defaults; M0 interview pending) · Last updated: 2026-11-03 · Source spec: `trucker-app-prompt.md` (Session 1 notes)
+Status: M1–M3 built locally, plus a wide layout for computers (placeholder defaults; M0 interview pending) · Last updated: 2026-12-30 · Source spec: `trucker-app-prompt.md` (Session 1 notes; kept in the folder above the repo, not committed)
 **The math lives in [`docs/formula.md`](docs/formula.md). It's the source of truth. If this plan and the formula disagree, the formula wins.**
 
 ---
@@ -28,6 +28,8 @@ Status: M1–M3 built locally, plus a wide layout for computers (placeholder def
    defaults are placeholders (ATRI fleet averages, a made-up $5,000/month fixed
    cost). Nothing gets built until Dad's real numbers are in and the 3-real-loads
    test passes. If the math is wrong, a nice frontend just shows wrong numbers faster.
+   *(Changed 2026-10-07: M1–M3 were built on placeholder defaults. Don't trust the results
+   until that test passes.)*
 5. **People will make money decisions with this.** It needs a visible breakdown
    ("here's how we got this number") and a plain disclaimer. A bare verdict isn't enough.
 
@@ -81,7 +83,7 @@ All fields and math come from `docs/formula.md` §3–§5.
 | Native app / app stores | A web app added to the home screen is enough. |
 | Custom domain | ~$15/yr + Route 53 $0.50/mo fits the budget. Add after R2 if the CloudFront URL bugs Dad. |
 | CI auto-deploy (GitHub OIDC) | Deploy manually with `sam deploy` until it's worth automating. |
-| Frontend tests (Vitest), TypeScript | Post-MVP learning goals. |
+| TypeScript | Post-MVP learning goal. (Frontend tests with Vitest were added in PR #10.) |
 | IFTA, fuel-tax, per-state anything | Scope creep. |
 
 **Scope rule:** a new feature gets in only if Dad (or a contact) asks for it twice
@@ -139,6 +141,9 @@ All fields and math come from `docs/formula.md` §3–§5.
   happens in exactly one place: the handler adapter.
 - Calling EIA happens **only** in the scheduled job. Users always read the cached
   price, so the app keeps working when EIA is down.
+  *Locally, until M4:* there is no scheduled job. `GET /api/fuel` calls EIA during the
+  request, at most once a day per region (`backend/local/fuel_cache.py`); `POST /api/rank`
+  only reads the cache.
 
 ### Release 2 (adds accounts)
 ```
@@ -155,7 +160,7 @@ New routes: `GET/PUT /me/settings`, `GET/POST /me/comparisons`, `DELETE /me/comp
 ### DynamoDB single-table design
 | PK | SK | Item |
 |---|---|---|
-| `FUEL#PADD1C` | `2026-10-06` | weekly diesel price, source series id, fetched_at |
+| `FUEL#R1Z` | `2026-10-06` | weekly diesel price, source series id, fetched_at. The key is the EIA region code from `core/regions.py` (R1Z = PADD 1C) |
 | `USER#<sub>` | `SETTINGS` | truck settings (formula §3c) |
 | `USER#<sub>` | `COMPARISON#<iso-timestamp>#<shortid>` | trip context + loads + ranked result snapshot |
 
@@ -205,7 +210,7 @@ when settings or the diesel price change later.
 | 7 | EIA price ≠ what Dad pays; data up to ~1 week old | Data quality | Show the "as of" date; manual pump-price override; warn if the cached price is > 10 days old. |
 | 8 | iPhone Safari clears localStorage after ~7 days without a visit (R1) | Technical | Tell users to "Add to Home Screen" (exempt from the 7-day rule); a "copy my settings" backup button; R2 moves settings to the server. |
 | 9 | Too slow or fiddly to use while a broker is on the phone | Adoption | Settings entered once; trip context remembers the last values; only rate + miles are required per load; time Dad on a real call in M3. |
-| 10 | AI writes code you can't explain | Skill gap | Working agreement: attempt first, then ask. You write `core/` yourself. Each milestone ends with "explain it back" (README section in your own words). |
+| 10 | AI writes code you can't explain | Skill gap | Working agreement: attempt first, then ask. You write `core/` yourself. *(Changed 2026-10-07: Claude built it; see §9.)* Each milestone ends with "explain it back" (README section in your own words). |
 | 11 | API key or AWS credentials pushed to GitHub | Security | §7 rules: `.gitignore`, `.env.example`, SSM, GitHub push protection, no long-lived access keys. |
 | 12 | Contacts trust a wrong number and lose money | Trust | Show the breakdown, put a one-line disclaimer under results, and ask contacts for feedback in the first two weeks. |
 
@@ -215,64 +220,66 @@ when settings or the diesel price change later.
 
 Hours are estimates for focused time. Each milestone ends with something you can
 **test** and a short "explain it back" note in `docs/learning-log.md`.
+✅ = done, ⬜ = not done yet.
 
 ### M0 — The gate: formula + talking to Dad (week 1, ~4 h)
 - ✅ Formula drafted: `docs/formula.md` (rev 2: profit per day, trip context, 70-hr cycle, target, warnings).
 - Interview Dad (~1 h) using formula §8. Replace the placeholder defaults with his real numbers.
 - ✅ Firsthand check: EIA diesel is reachable for PADD 1C ($5.699, 2026-10-05); no free source can price any lane (see `docs/learning-log.md`).
 - Output: updated `docs/formula.md` + `docs/dad-interview.md`.
-- ✅ **Test:** run 3 of Dad's real past loads through the formula on paper. Dad agrees with each verdict, or you understand why not.
+- ⬜ **Test:** run 3 of Dad's real past loads through the formula on paper. Dad agrees with each verdict, or you understand why not. *(Waiting on the interview.)*
 
 ### M1 — Repo + engine + CI (weeks 1–2, ~7 h) ✅ PR #4
 - ✅ GitHub repo, `.gitignore`, README, and branch protection on `main` (backend + frontend checks required) (§7).
-- `backend/core/`, pure Python with no AWS imports, no network, no clock. **You write this.**
+- `backend/core/`, pure Python with no AWS imports, no network, no clock. ~~You write this.~~ *Changed 2026-10-07: Claude built it (§9).*
   - `config.py`: frozen `EngineConfig` dataclass holding every constant and default (formula §3d + defaults from §3c).
   - `models.py`: `TripContext`, `TruckSettings`, `LoadInput`, `LoadResult`, `Ranking`.
   - `validation.py`: errors (block) vs. warnings (still ranked), one test per formula §5 row.
   - `engine.py`: `compute_load(...)` and `rank_loads(...)`, including the cycle restart, target, and "why it won".
 - Floats with full precision; round only for display. Tests use `pytest.approx(abs=0.01)` (days: `abs=0.0001`).
-- pytest fixtures: formula §6 worked example (fractional + whole), cycle-limit test (B drops below C), target test, plus Dad's 3 real loads from M0.
+- pytest fixtures: formula §6 worked example (fractional + whole), cycle-limit test (B drops below C), target test.
+  - ⬜ Dad's 3 real loads from M0 (not added yet: waiting on the interview).
 - GitHub Actions: ruff + pytest on every PR.
 - ✅ **Test:** `pytest` passes locally and the CI check is green on a PR.
 
 ### M2 — Fuel data + local API (weeks 2–3, ~6 h) ✅ PR #5
 - EIA key; explore the API in a scratch script; find the series id for each PADD region.
-- `core/fuel.py` (parse/validate EIA response) + `handlers/fuel_refresh.py` logic.
-- Local Flask app: `GET /fuel?region=…`, `POST /rank`, both thin adapters over `core/` (camelCase ↔ snake_case mapping lives here).
-- ✅ **Test:** `curl localhost:5000/rank` with the formula §6 loads returns exactly the fixture numbers and ranking.
+- `core/fuel.py` (parse/validate EIA response) + `local/fuel_cache.py` (fetch from EIA at most once a day per region and cache it on disk). The scheduled `handlers/fuel_refresh.py` comes with AWS in M4.
+- Local Flask app (`local/app.py`, port 5001): `GET /api/regions`, `GET /api/fuel?region=…`, `POST /api/rank`, all thin adapters over `core/`. The camelCase ↔ snake_case mapping lives in `handlers/mapping.py`.
+- ✅ **Test:** `POST /api/rank` with the formula §6 loads returns exactly the fixture numbers and ranking (automated in `backend/tests/test_api.py`; by hand: `curl -X POST localhost:5001/api/rank -H 'Content-Type: application/json' -d @body.json`).
 
 ### M3 — React frontend, local (weeks 3–4, ~9 h) ✅ built; phone test with Dad pending
 - Vite + React (JS). Screens: Truck settings (localStorage, "estimate" badges), Compare (trip context + up to 3 load cards), Results (ranking, winner + why it won, warnings, target, breakdown).
 - Mobile-first: big inputs, numeric keyboards (`inputmode="decimal"`), readable in sunlight.
-- ✅ **Test:** run `vite --host` and open it on Dad's phone over home Wi-Fi. He compares 2 real offers, entering each one in under 30 s.
+- ⬜ **Test:** run `npm run dev -- --host` and open it on Dad's phone over home Wi-Fi. He compares 2 real offers, entering each one in under 30 s.
 
 ### M4 — First AWS deploy → **Release 1** (weeks 4–5, ~10 h)
 - AWS account: root MFA, **budget alerts $5/$10 first**, an admin user via IAM Identity Center (no root use, no long-lived keys).
 - EIA key → SSM SecureString.
 - SAM `template.yaml`: DynamoDB table, `rank` + `fuel` Lambdas, `fuel_refresh` Lambda + weekly schedule, HTTP API with throttling + CORS, S3 + CloudFront (Origin Access Control) for the frontend.
 - Deploy a **dev** stack, then a **prod** stack (`samconfig.toml` environments).
-- ✅ **Test:** Dad uses the CloudFront URL from his phone for one real week. The fuel price for his region updates by itself after the scheduled run. Tag `v0.1`.
+- ⬜ **Test:** Dad uses the CloudFront URL from his phone for one real week. The fuel price for his region updates by itself after the scheduled run. Tag `v0.1`.
 
 ### M4.5 — Routing → **Release 1.5** (week 6, ~6 h)
 - OpenRouteService key → SSM. `core/routing.py` parses responses (pure); `handlers/route.py` calls ORS (geocode cities, then driving-hgv directions).
 - `POST /route`: returns loaded + deadhead miles. The frontend fills the mile fields, and typed values override them.
-- ✅ **Test:** 3 real lanes Dad knows; routed miles land within ~5% of what his rate cons say (otherwise, find out why). Tag `v0.2`.
+- ⬜ **Test:** 3 real lanes Dad knows; routed miles land within ~5% of what his rate cons say (otherwise, find out why). Tag `v0.2`.
 
 ### M5 — Auth (week 7, ~10 h)
 - Cognito User Pool + app client + managed login (in the dev stack first).
 - HTTP API JWT authorizer on `/me/*` routes. The handler reads `sub` from claims.
 - Frontend: `react-oidc-context` login/logout, attach the token to API calls.
-- ✅ **Test:** two test accounts. Each can log in, reset a password, and call `/me/settings`. A request with no token or a bad one gets 401 **before** Lambda runs (check the logs).
+- ⬜ **Test:** two test accounts. Each can log in, reset a password, and call `/me/settings`. A request with no token or a bad one gets 401 **before** Lambda runs (check the logs).
 
 ### M6 — Saved settings + comparison history (weeks 8–9, ~8 h)
 - `/me/settings` GET/PUT; `/me/comparisons` GET/POST; `DELETE /me/comparisons/{id}`.
 - One-time "import settings from this device" after first login.
-- ✅ **Test:** save a comparison on your phone and see it on your laptop. The IDOR test: account B can't read or delete account A's comparison by id (automated test + manual try).
+- ⬜ **Test:** save a comparison on your phone and see it on your laptop. The IDOR test: account B can't read or delete account A's comparison by id (automated test + manual try).
 
 ### M7 — Harden + onboard → **Release 2** (weeks 9–10, ~6 h)
 - CloudWatch alarm on Lambda errors → email you. Log retention set. Disclaimer text.
 - Short user guide (in the README or one page in the app). Onboard Dad + 2–5 contacts by phone.
-- ✅ **Test:** every contact signs up by themselves and runs one real comparison. Collect feedback in `docs/ideas.md`. Tag `v1.0`.
+- ⬜ **Test:** every contact signs up by themselves and runs one real comparison. Collect feedback in `docs/ideas.md`. Tag `v1.0`.
 
 **Total ≈ 66 h** over 10 weeks. That's more than the original 57 h, because the 70-hr cycle, the ranker UI, and routing all add work. The R2 buffer is now thin.
 **Cut list if behind (in order):** R1.5 routing (typed miles still work) → custom styling polish → CloudWatch alarm (check logs by hand) → comparison delete → settings import (re-type it) → push R2 past finals. **Never cut:** M0, the formula fixture tests (incl. cycle-limit), budget alerts, the IDOR test.
@@ -287,27 +294,33 @@ ForBaba/
 ├── README.md
 ├── PLAN.md
 ├── .gitignore
-├── .github/workflows/ci.yml        # ruff + pytest + frontend build
+├── .github/workflows/ci.yml        # ruff + pytest; ESLint + Vitest + frontend build
 ├── docs/
-│   ├── formula.md                  # source of truth for the math (rev 2)
+│   ├── formula.md                  # source of truth for the math
 │   ├── dad-interview.md
 │   ├── learning-log.md             # "explain it back" notes per milestone
 │   ├── ideas.md                    # feature requests parking lot
-│   └── decisions/                  # short ADRs: 0001-dynamodb-over-rds.md, ...
+│   ├── competitors/                # notes on other apps (numeo.md)
+│   ├── sessions/                   # session handoff notes
+│   └── decisions/                  # (planned) short ADRs: 0001-dynamodb-over-rds.md, ...
 ├── backend/
-│   ├── core/                       # pure Python, no AWS: config, models, validation, engine, fuel, routing
-│   ├── handlers/                   # Lambda adapters (~5–15 lines each)
-│   ├── local/app.py                # Flask dev adapter
+│   ├── core/                       # pure Python, no AWS: config, models, validation, engine, fuel, regions
+│   │                               #   (planned for R1.5: routing)
+│   ├── handlers/                   # mapping.py (JSON <-> engine); Lambda adapters come in M4
+│   ├── local/                      # Flask dev API (app.py) + EIA fuel cache (fuel_cache.py)
 │   ├── tests/
+│   ├── .env.example                # EIA_API_KEY= (copy to .env, never commit .env)
+│   ├── pyproject.toml              # ruff + pytest settings
 │   ├── requirements.txt
 │   └── requirements-dev.txt
 ├── frontend/                       # Vite + React
-│   ├── src/
-│   └── .env.example                # VITE_API_URL=, VITE_COGNITO_* (not secrets)
-└── infra/
+│   ├── src/                        # app code + Vitest tests (*.test.js, *.test.jsx)
+│   └── .env.example                # (planned, M4) VITE_API_URL=, VITE_COGNITO_* (not secrets)
+└── infra/                          # (planned, M4)
     ├── template.yaml               # AWS SAM
     └── samconfig.toml              # dev + prod environments (no secrets)
 ```
+Items marked *(planned)* don't exist yet.
 
 ### README outline
 1. What it is (one paragraph + screenshot) and who it's for

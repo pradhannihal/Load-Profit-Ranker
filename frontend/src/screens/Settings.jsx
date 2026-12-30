@@ -1,13 +1,9 @@
 import { useState } from "react";
 import Field from "../components/Field.jsx";
-import { DEFAULT_SETTINGS, ESTIMATES, FIXED_COST_ITEMS } from "../lib/defaults.js";
+import { FIXED_COST_ITEMS } from "../lib/defaults.js";
 import { money } from "../lib/format.js";
+import { isEstimate, mergeSettings } from "../lib/settings.js";
 import styles from "./Settings.module.css";
-
-const isEstimate = (settings, path) => {
-  const value = path.startsWith("advanced.") ? settings.advanced[path.slice(9)] : settings[path];
-  return value === ESTIMATES[path];
-};
 
 export default function Settings({ settings, setSettings, regions, fixedTotal, errors }) {
   const set = (key) => (value) => setSettings({ ...settings, [key]: value });
@@ -144,12 +140,7 @@ function Backup({ settings, setSettings }) {
     try {
       const parsed = JSON.parse(text);
       if (typeof parsed !== "object" || parsed === null || !parsed.fixedCosts) throw new Error("bad");
-      setSettings({
-        ...DEFAULT_SETTINGS,
-        ...parsed,
-        fixedCosts: { ...DEFAULT_SETTINGS.fixedCosts, ...parsed.fixedCosts },
-        advanced: { ...DEFAULT_SETTINGS.advanced, ...parsed.advanced },
-      });
+      setSettings(mergeSettings(parsed));
       setMessage("Settings restored.");
       setText("");
     } catch {

@@ -1,4 +1,4 @@
-import { days, money, perMile } from "../lib/format.js";
+import { days, loadName, miles, money, perMile } from "../lib/format.js";
 import styles from "./ResultCard.module.css";
 
 const WHY_TEXT = {
@@ -12,10 +12,6 @@ const WHY_TEXT = {
 function daysText(r) {
   if (r.daysBoundBy === "schedule") return `${days(r.daysUsed)}, waiting on the delivery appointment`;
   return `${days(r.daysUsed)} of driving and duty time`;
-}
-
-function loadName(r) {
-  return r.nickname ? `Load ${r.label} – ${r.nickname}` : `Load ${r.label}`;
 }
 
 export default function ResultCard({ result: r, isWinner, why, runnerUp, hasTarget }) {
@@ -43,7 +39,7 @@ export default function ResultCard({ result: r, isWinner, why, runnerUp, hasTarg
       </p>
       <p className={styles.sub}>
         Board rate <span className="num">{perMile(r.boardRate)}</span> → you keep{" "}
-        <strong className="num">{perMile(r.profitPerMile)}</strong> (all {Math.round(r.totalMiles)} mi)
+        <strong className="num">{perMile(r.profitPerMile)}</strong> (all {miles(r.totalMiles)})
       </p>
 
       {r.warnings.length > 0 && (
