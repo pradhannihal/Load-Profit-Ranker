@@ -1,4 +1,4 @@
-import { miles, money, perMile } from "../lib/format.js";
+import { dayCount, miles, money, perMile } from "../lib/format.js";
 import styles from "./Breakdown.module.css";
 
 const cost = (n) => (n > 0 ? `−${money(n)}` : money(0));
@@ -8,7 +8,7 @@ const ROWS = [
   ["Drive hours", (r) => `${r.driveHours.toFixed(1)} h`],
   ["Duty hours", (r) => `${r.dutyHours.toFixed(1)} h`],
   ["34-hr restart", (r) => (r.restartNeeded ? "Yes" : "No")],
-  ["Days used", (r) => `${Math.round(r.daysUsed * 100) / 100} ${r.daysBoundBy === "schedule" ? "appt" : "HOS"}`],
+  ["Days used", (r) => `${dayCount(r.daysUsed)} ${r.daysBoundBy === "schedule" ? "appt" : "HOS"}`],
   ["Revenue", (r) => money(r.lines.grossRevenue)],
   ["Fuel", (r) => cost(r.lines.fuelCost)],
   ["Maint. + tires", (r) => cost(r.lines.perMileCost)],

@@ -61,7 +61,7 @@ These change every time Dad compares loads, so they aren't truck settings.
 
 | Field | Unit | Required | Default |
 |---|---|---|---|
-| `currentLocation` | city/address | yes | last location used |
+| `currentLocation` | city/address | no in R1 (needed for routing in R1.5) | last location used |
 | `availableDate` | date | yes | today. **Passed in by the caller. The engine never reads the clock** |
 | `cycleHoursRemaining` | hours | no | 70 (fresh off a restart). Copied from the ELD "cycle remaining" screen |
 
@@ -69,8 +69,8 @@ These change every time Dad compares loads, so they aren't truck settings.
 
 | Field | Unit | How it's obtained | Required | Default |
 |---|---|---|---|---|
-| `pickupLocation` | city/address | typed | yes | — |
-| `dropoffLocation` | city/address | typed | yes | — |
+| `pickupLocation` | city/address | typed | no in R1 (needed for routing in R1.5) | — |
+| `dropoffLocation` | city/address | typed | no in R1 (needed for routing in R1.5) | — |
 | `loadedMiles` | miles | typed in R1; filled by the routing layer (pickup → drop-off) in R1.5, always overridable | yes | — |
 | `deadheadMiles` | miles | typed in R1; filled by the routing layer (current location → pickup) in R1.5, always overridable | yes | — |
 | `postedRate` | $ | typed | yes | — |

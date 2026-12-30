@@ -22,7 +22,8 @@ export default function Field({
   const id = useId();
   const errorId = `${id}-err`;
   const hintId = `${id}-hint`;
-  const describedBy = [error && errorId, hint && hintId].filter(Boolean).join(" ") || undefined;
+  const showHint = hint && !estimate;
+  const describedBy = [error && errorId, showHint && hintId].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className={[styles.field, className].filter(Boolean).join(" ")}>
@@ -48,7 +49,7 @@ export default function Field({
         </p>
       )}
       {/* The hint stays with an error: it often says what to enter. */}
-      {hint && !estimate && (
+      {showHint && (
         <p id={hintId} className={styles.hint}>
           {hint}
         </p>

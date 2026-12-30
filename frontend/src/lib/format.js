@@ -5,18 +5,24 @@ export function money(n) {
   return n == null || Number.isNaN(n) ? "—" : usd.format(n);
 }
 
-/** +$567.20 / −$12.00 */
-export function signedMoney(n) {
-  return `${n >= 0 ? "+" : "−"}${usd.format(Math.abs(n))}`;
-}
-
 export function perMile(n) {
   return `${money(n)}/mi`;
 }
 
+/** 1.23571 -> 1.24 */
+export function dayCount(n) {
+  return Math.round(n * 100) / 100;
+}
+
 export function days(n) {
-  const v = Math.round(n * 100) / 100;
+  const v = dayCount(n);
   return `${v} ${v === 1 ? "day" : "days"}`;
+}
+
+/** "Load A – CH Robinson" on cards; { short: true } gives "A – CH Robinson" for chart axes. */
+export function loadName(r, { short = false } = {}) {
+  const base = short ? r.label : `Load ${r.label}`;
+  return r.nickname ? `${base} – ${r.nickname}` : base;
 }
 
 export function miles(n) {
