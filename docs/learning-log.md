@@ -92,3 +92,20 @@ Things worth knowing:
 
 ### In my own words
 <!-- Nihal: why can't we just round each share to the nearest box? (Try 33.3% / 33.3% / 33.3% of 40 boxes.) -->
+
+## Route map (2026-12-30)
+
+- Each load has a pickup and a drop-off city. If we know both, Results shows the truck route on a map.
+- Two services: Mapbox draws the map (in the browser), TomTom finds the truck's road (through our backend, `/api/route`).
+- The TomTom key is secret, so it stays on the backend. The Mapbox token is public by design, like a visitor badge.
+- The look of the map (colors, labels, line, truck) is all in `frontend/src/mapLook.js`.
+- If the map breaks, `MapBoundary` catches it, so the ranking stays on screen.
+- TomTom gets the truck's size (13'6", 80,000 lb, 53 ft trailer), so it avoids roads closed to that truck, and uses traffic right now.
+- If there's no route, the app says why. It never draws a made-up line.
+- A long route has tens of thousands of points. `core/routing.py` drops the ones that don't change the shape (Douglas-Peucker).
+- Towns come from a GeoNames list (`src/data/cities.json`, about 16,000 towns, built by `scripts/build-cities.cjs`).
+  It's about 180 kB zipped, so it downloads only when a city box is used.
+- The profit still uses the typed miles, not the route's.
+
+### In my own words
+<!-- Nihal: why does the TomTom key stay on the backend when the Mapbox token doesn't? -->

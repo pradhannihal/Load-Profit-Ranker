@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { DEFAULT_DOCK_WAIT } from "../lib/defaults.js";
+import CityField from "./CityField.jsx";
 import Field from "./Field.jsx";
 import styles from "./LoadCard.module.css";
 
@@ -24,6 +25,13 @@ export default function LoadCard({ letter, index, load, onChange, onRemove, erro
 
       <Field label="Name (optional)" kind="text" value={load.nickname} onChange={set("nickname")}
         placeholder="Broker or lane" />
+
+      <div className={styles.lane}>
+        <CityField label="Pickup city" value={load.pickupLocation} onChange={set("pickupLocation")}
+          placeholder="Chester, VA" />
+        <CityField label="Drop-off city" value={load.dropoffLocation} onChange={set("dropoffLocation")}
+          placeholder="Atlanta, GA" />
+      </div>
 
       <div className={styles.main}>
         <Field label="Rate" unit="$" value={load.postedRate} onChange={set("postedRate")} placeholder="2400"

@@ -6,6 +6,7 @@ import styles from "./Field.module.css";
  * Labeled input with an inline error. kind: "number" | "text" | "date".
  * Numbers use type="text" + inputMode="decimal": iPhones show the number pad,
  * and the value isn't silently mangled the way type="number" can be.
+ * suggestions: values the browser offers while typing.
  * row: label on the left, value on the right (Settings).
  */
 export default function Field({
@@ -20,6 +21,9 @@ export default function Field({
   estimate = false,
   row = false,
   className,
+  suggestions,
+  onFocus,
+  onBlur,
 }) {
   const id = useId();
   const errorId = `${id}-err`;
@@ -43,8 +47,18 @@ export default function Field({
         placeholder={placeholder}
         aria-invalid={error ? "true" : undefined}
         aria-describedby={describedBy}
+        list={suggestions ? `${id}-list` : undefined}
+        onFocus={onFocus}
+        onBlur={onBlur}
         onChange={(e) => onChange(e.target.value)}
       />
+      {suggestions && (
+        <datalist id={`${id}-list`}>
+          {suggestions.map((s) => (
+            <option key={s} value={s} />
+          ))}
+        </datalist>
+      )}
       {estimate && !error && (
         <p className={styles.hint}>
           <EstimateBadge />

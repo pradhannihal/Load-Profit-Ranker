@@ -13,12 +13,26 @@ vi.mock("./components/Charts.jsx", () => ({
   },
 }));
 
+// jsdom can't draw maps (no WebGL).
+let mapCrash = false;
+vi.mock("react-map-gl/mapbox", () => {
+  const Show = ({ children }) => {
+    if (mapCrash) throw new Error("map crashed");
+    return children ?? null;
+  };
+  const Nothing = () => null;
+  return { Map: Show, Marker: Show, Source: Show, Layer: Nothing, NavigationControl: Nothing,
+    AttributionControl: Nothing, useMap: () => ({}) };
+});
+
 let rankBodies;
+let routeBodies;
 // Each test can swap what the fake server answers. A handler returns [status, body] or throws.
 let server;
 beforeEach(() => {
   chartTargets.length = 0;
   rankBodies = [];
+  routeBodies = [];
   server = {
     fuel: () => [200, { price: 4, asOf: "2026-12-28", stale: false, source: "eia" }],
     rank: () => [200, RANK_RESPONSE],
@@ -30,6 +44,10 @@ beforeEach(() => {
     if (url === "/api/rank") {
       rankBodies.push(JSON.parse(options.body));
       [status, body] = await server.rank();
+    }
+    if (url === "/api/route") {
+      routeBodies.push(JSON.parse(options.body));
+      [status, body] = await server.route();
     }
     return { ok: status < 400, status, json: async () => body };
   }));
@@ -324,5 +342,92 @@ describe("Results tab before ranking", () => {
     expect(screen.getByText(/no results yet/i)).toBeTruthy();
     goTo(/go to offers/i);
     expect(screen.getByRole("heading", { name: /load offers/i })).toBeTruthy();
+  });
+});
+
+describe("route map", () => {
+  beforeEach(() => vi.stubEnv("VITE_MAPBOX_TOKEN", "pk.test"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  const LEG = { miles: 530, minutes: 510, trafficDelayMinutes: 12, points: [[37.35, -77.44], [33.75, -84.39]] };
+  const withCities = (extra) => {
+    saveSettings();
+    localStorage.setItem("haulmath.loads.v1", JSON.stringify([{ id: "a", postedRate: "2000", loadedMiles: "900",
+      pickupLocation: "chester va", dropoffLocation: "Atlanta, GA", ...extra }]));
+  };
+
+  it("asks for the truck route between the cities and shows its miles, time and traffic", async () => {
+    withCities();
+    server.route = () => [200, { legs: [LEG], attribution: "© TomTom" }];
+    render(<App />);
+    await clickRank();
+    expect(await screen.findByText("530 mi by truck, 8 h 30 min driving, 12 min of it in traffic")).toBeTruthy();
+    expect(routeBodies).toEqual([{ stops: [[37.36, -77.44], [33.75, -84.39]] }]);
+    expect(await screen.findByRole("region", { name: "Truck route: Chester, VA to Atlanta, GA" })).toBeTruthy();
+    expect(screen.getByText(/chester, va to atlanta, ga, 900 mi/i)).toBeTruthy();
+  });
+
+  it.each([
+    [() => [503, { error: "no_key" }], /needs a TomTom key/],
+    [() => [404, { error: "no_route" }], /no road route found/i],
+    [() => { throw new Error("offline"); }, /couldn't get the truck route/i],
+  ])("never draws a made-up line when there's no route", async (answer, message) => {
+    withCities();
+    server.route = answer;
+    render(<App />);
+    await clickRank();
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(screen.queryByRole("region", { name: /truck route/i })).toBeNull();
+    expect(screen.getAllByText("$671.34").length).toBeGreaterThan(0);
+  });
+
+  it("asks for a Mapbox token, and doesn't look up a route it can't show", async () => {
+    vi.stubEnv("VITE_MAPBOX_TOKEN", "");
+    withCities();
+    render(<App />);
+    await clickRank();
+    expect(await screen.findByText(/needs a Mapbox token/)).toBeTruthy();
+    expect(routeBodies).toHaveLength(0);
+  });
+
+  it("keeps the ranking on screen when the map crashes", async () => {
+    mapCrash = true;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    withCities();
+    server.route = () => [200, { legs: [LEG], attribution: "© TomTom" }];
+    render(<App />);
+    await clickRank();
+    expect(await screen.findByText(/couldn't load the map/i)).toBeTruthy();
+    expect(screen.getAllByText("$671.34").length).toBeGreaterThan(0);
+    mapCrash = false;
+    vi.restoreAllMocks();
+  });
+
+  it("still ranks loads saved without cities, and says how to get a map", async () => {
+    saveSettings();
+    render(<App />);
+    await clickRank();
+    expect(rankBodies[0].loads[0]).toMatchObject({ pickupLocation: "", dropoffLocation: "" });
+    expect(screen.getByText(/add pickup and drop-off cities/i)).toBeTruthy();
+    expect(routeBodies).toHaveLength(0);
+  });
+
+  it("suggests towns while typing", async () => {
+    saveSettings();
+    render(<App />);
+    const pickup = screen.getByLabelText(/pickup city/i);
+    fireEvent.focus(pickup);
+    fireEvent.change(pickup, { target: { value: "chester v" } });
+    await vi.waitFor(() => expect([...pickup.list.options].map((o) => o.value)).toContain("Chester, VA"));
+  });
+
+  it("says when a town isn't on the map, without blocking the ranking", async () => {
+    withCities({ pickupLocation: "Nowhereville, VA" });
+    render(<App />);
+    expect(await screen.findByText(/not on our map/i)).toBeTruthy();
+    await clickRank();
+    expect(rankBodies).toHaveLength(1);
+    expect(await screen.findByText(/no map for load a/i)).toBeTruthy();
+    expect(routeBodies).toHaveLength(0);
   });
 });

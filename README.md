@@ -62,6 +62,8 @@ docs/               formula, learning log, Dad interview sheet, ideas, competito
 | Value | Where |
 |---|---|
 | EIA API key | `backend/.env` (gitignored). In AWS later: SSM Parameter Store |
+| Mapbox public token (the map) | `frontend/.env.local`, as `VITE_MAPBOX_TOKEN`. Free at [mapbox.com](https://console.mapbox.com/account/access-tokens/). The browser can see it, so use only a public `pk.` token |
+| TomTom API key (truck routes) | Same place as the EIA key. Free at [developer.tomtom.com](https://developer.tomtom.com). Without these two, everything but the map works |
 | Truck settings | The phone's browser storage only. Use Settings → Backup to keep a copy |
 
 ## Roadmap
@@ -69,4 +71,4 @@ See [`PLAN.md`](PLAN.md): R1.5 adds routed miles, and R2 adds accounts on AWS.
 What I learned: [`docs/learning-log.md`](docs/learning-log.md).
 
 ## Credits
-Truck picture: edited from [a Pexels photo](https://www.pexels.com/photo/white-semi-truck-with-tanker-trailer-parked-on-road-40362574/) (free to use and edit).
+Town names and locations: [GeoNames](https://www.geonames.org), CC BY 4.0. Map and traffic colors: [Mapbox](https://www.mapbox.com) (change the look in `frontend/src/mapLook.js`). Truck routes: [TomTom](https://www.tomtom.com). Truck picture: edited from [a Pexels photo](https://www.pexels.com/photo/white-semi-truck-with-tanker-trailer-parked-on-road-40362574/) (free to use and edit).
