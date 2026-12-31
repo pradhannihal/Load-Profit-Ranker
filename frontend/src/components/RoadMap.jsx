@@ -144,8 +144,9 @@ function FitRoute({ path, routeKey }) {
   useEffect(() => {
     if (!map) return;
     const wide = map.getContainer().clientWidth >= WIDE;
+    // The right side leaves room for the drop-off's name.
     map.fitBounds(boundsOf(pathRef.current), {
-      padding: wide ? { top: 96, bottom: 56, left: CARDS_WIDTH + 80, right: 100 } : { top: 96, bottom: 130, left: 48, right: 64 },
+      padding: wide ? { top: 96, bottom: 56, left: CARDS_WIDTH + 80, right: 170 } : { top: 96, bottom: 130, left: 48, right: 130 },
       maxZoom: 13,
       duration: canAnimate() ? 1000 : 0,
     });

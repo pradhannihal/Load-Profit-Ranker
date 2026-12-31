@@ -9,12 +9,13 @@ METERS_PER_MILE = 1609.344
 Point = tuple[float, float]  # (lat, lon)
 
 # A loaded 5-axle semi with a 53 ft trailer at the federal limits (13'6" tall, 80,000 lb).
+# Meters are rounded down: 4.12 is just over 13'6", so TomTom would avoid roads posted at exactly 13'6".
 # TomTom uses these to stay off low bridges, weight-limited roads and roads closed to trucks.
 TRUCK = {
     "travelMode": "truck",
     "vehicleCommercial": "true",
-    "vehicleHeight": 4.12,  # meters
-    "vehicleWidth": 2.6,
+    "vehicleHeight": 4.11,  # meters, 13'6"
+    "vehicleWidth": 2.59,  # 8'6"
     "vehicleLength": 22,
     "vehicleWeight": 36287,  # kilograms
     "vehicleNumberOfAxles": 5,

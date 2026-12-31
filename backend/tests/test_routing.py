@@ -65,7 +65,9 @@ def test_asks_for_a_truck_with_its_size_and_traffic():
     params = route_params("k")
     assert params["travelMode"] == "truck"
     assert params["traffic"] == "true"
-    assert params["vehicleHeight"] == pytest.approx(13.5 * 0.3048, abs=0.01)
+    # Never above the legal size, or TomTom avoids roads posted at exactly 13'6" (Newark: 50 extra miles).
+    assert 13.5 * 0.3048 - 0.01 < params["vehicleHeight"] <= 13.5 * 0.3048
+    assert 8.5 * 0.3048 - 0.01 < params["vehicleWidth"] <= 8.5 * 0.3048
     assert params["vehicleWeight"] == pytest.approx(80_000 * 0.4536, abs=5)
 
 
