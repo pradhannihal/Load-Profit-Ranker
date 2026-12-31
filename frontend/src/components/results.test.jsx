@@ -14,9 +14,11 @@ describe("PayTruck", () => {
   it("shows what's kept first, then the cost that's picked", () => {
     render(<PayTruck result={{ ...BASE, totalMiles: 1200 }} dieselPrice={4} />);
     expect(screen.getByText("You keep")).toBeTruthy();
-    expect(screen.getByText("$1,098.56, 55% of pay")).toBeTruthy();
+    expect(screen.getByText("$1,098.56")).toBeTruthy();
+    expect(screen.getByText("55%")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Fuel" }));
-    expect(screen.getByText("$553.85, 28% of pay")).toBeTruthy();
+    expect(screen.getByText("$553.85")).toBeTruthy();
+    expect(screen.getByText("28%")).toBeTruthy();
     expect(screen.getByText("$4.000 a gallon")).toBeTruthy();
     expect(screen.getByText("1,200 mi")).toBeTruthy(); // comma, like the breakdown (#35)
   });
@@ -30,7 +32,8 @@ describe("PayTruck", () => {
   it("never says 'keep' when the load loses money", () => {
     render(<PayTruck result={LOSER} dieselPrice={4} />);
     expect(screen.getByText("Not covered by the pay")).toBeTruthy();
-    expect(screen.getByText("$200.00, 25% of pay")).toBeTruthy();
+    expect(screen.getByText("$200.00")).toBeTruthy();
+    expect(screen.getByText("25%")).toBeTruthy();
     expect(screen.queryByText(/you keep/i)).toBeNull();
   });
 });
