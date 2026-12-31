@@ -306,7 +306,7 @@ ForBaba/
 │   ├── ideas.md                    # feature requests parking lot
 │   ├── competitors/                # notes on other apps (numeo.md)
 │   ├── sessions/                   # session handoff notes
-│   └── decisions/                  # (planned) short ADRs: 0001-dynamodb-over-rds.md, ...
+│   └── decisions.md                # what we chose, why, and what we said no to
 ├── backend/
 │   ├── core/                       # pure Python, no AWS: config, models, validation, engine, fuel, regions
 │   │                               #   (planned for R1.5: routing)
