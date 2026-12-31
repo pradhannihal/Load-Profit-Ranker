@@ -367,6 +367,18 @@ describe("route map", () => {
     expect(screen.getByText(/chester, va to atlanta, ga, 900 mi/i)).toBeTruthy();
   });
 
+  it("doesn't ask for the same route again after leaving Results and coming back", async () => {
+    withCities();
+    server.route = () => [200, { legs: [LEG], attribution: "© TomTom" }];
+    render(<App />);
+    await clickRank();
+    await screen.findByText(/530 mi by truck/);
+    goTo(/^offers$/i);
+    goTo(/^results$/i);
+    expect(await screen.findByText(/530 mi by truck/)).toBeTruthy();
+    expect(routeBodies).toHaveLength(1);
+  });
+
   it.each([
     [() => [503, { error: "no_key" }], /needs a TomTom key/],
     [() => [404, { error: "no_route" }], /no road route found/i],

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchRoute } from "./api.js";
+import { getRoute } from "./routeMemory.js";
 
 /**
  * The truck route through a list of towns (from lib/cities.js), or null when there's none to ask for.
@@ -14,7 +14,7 @@ export function useRoute(towns) {
   useEffect(() => {
     if (!key) return;
     let current = true;
-    fetchRoute(JSON.parse(key))
+    getRoute(key)
       .then((data) => {
         if (current) setAnswer({ key, route: { ...data, key, names: JSON.parse(names) }, error: null });
       })

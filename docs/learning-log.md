@@ -105,6 +105,7 @@ Things worth knowing:
 - A long route has tens of thousands of points. `core/routing.py` drops the ones that don't change the shape (Douglas-Peucker).
 - Towns come from a GeoNames list (`src/data/cities.json`, about 16,000 towns, built by `scripts/build-cities.cjs`).
   It's about 180 kB zipped, so it downloads only when a city box is used.
+- The page remembers each route for 10 minutes (`lib/routeMemory.js`), so switching between loads doesn't use up TomTom calls.
 - The profit still uses the typed miles, not the route's.
 
 ### In my own words
