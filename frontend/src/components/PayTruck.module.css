@@ -11,14 +11,36 @@
 }
 
 .stage {
+  container-type: inline-size;
   padding: 18px 18px 14px;
-  background: linear-gradient(var(--surface), #f6f7f8);
+  background: linear-gradient(#f8f9fa, #eff1f3);
 }
 
 .sub {
   margin: 2px 0 0;
   font-size: 0.93rem;
   color: var(--ink-2);
+}
+
+.stats {
+  display: flex;
+  gap: clamp(18px, 5cqw, 56px);
+  margin: 16px 0 0;
+}
+
+.stats dt {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.stats dd {
+  margin: 0;
+  font-size: clamp(1.15rem, 5.4cqw, 1.45rem);
+  font-weight: 500;
+}
+
+.stats .picked {
+  color: var(--lit);
 }
 
 /* Dots on a line, one per part of the pay */
@@ -77,15 +99,8 @@
 .infoHead {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
-}
-
-.share {
-  margin: 2px 0 0;
-  color: var(--lit);
-  font-size: 0.95rem;
-  font-weight: 500;
 }
 
 .arrows {

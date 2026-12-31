@@ -71,4 +71,4 @@ See [`PLAN.md`](PLAN.md): R1.5 adds routed miles, and R2 adds accounts on AWS.
 What I learned: [`docs/learning-log.md`](docs/learning-log.md).
 
 ## Credits
-Town names and locations: [GeoNames](https://www.geonames.org), CC BY 4.0. Map and traffic colors: [Mapbox](https://www.mapbox.com) (change the look in `frontend/src/mapLook.js`). Truck routes: [TomTom](https://www.tomtom.com).
+Town names and locations: [GeoNames](https://www.geonames.org), CC BY 4.0. Map and traffic colors: [Mapbox](https://www.mapbox.com) (change the look in `frontend/src/mapLook.js`). Truck routes: [TomTom](https://www.tomtom.com). Truck picture: edited from [a Pexels photo](https://www.pexels.com/photo/white-semi-truck-with-tanker-trailer-parked-on-road-40362574/) (free to use and edit).

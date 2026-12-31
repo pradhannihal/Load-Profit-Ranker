@@ -85,13 +85,13 @@ Things worth knowing:
 
 - Three tabs now: **Offers**, **Results** and **Settings**. Ranking opens Results, so the answer is never below a long form.
 - If ranking is blocked, the app scrolls to the reason. Before, on a phone, a tap on Rank could look like it did nothing.
-- The truck's 40 boxes are the load's pay. `lib/boxes.js` rounds each share down, then gives the leftover boxes
-  to the largest remainders, so they always add up to 40.
+- The truck's 30 boxes are the load's pay. `lib/boxes.js` rounds each share down (but any cost above $0 gets at least
+  one box), then gives the leftover boxes to the largest remainders, so they always add up to 30.
 - Rolling numbers use the browser's own `element.animate()`, no library. They are off when the phone asks for reduced motion.
 - Light theme only for now. Dark mode went away with the old road-sign theme.
 
 ### In my own words
-<!-- Nihal: why can't we just round each share to the nearest box? (Try 33.3% / 33.3% / 33.3% of 40.) -->
+<!-- Nihal: why can't we just round each share to the nearest box? (Try 33.3% / 33.3% / 33.3% of 40 boxes.) -->
 
 ## Route map (2026-12-30)
 

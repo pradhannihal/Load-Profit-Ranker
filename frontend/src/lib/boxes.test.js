@@ -9,7 +9,7 @@ const count = (r) => splitBoxes(r).parts.reduce((n, p) => ({ ...n, [p]: (n[p] ??
 
 describe("splitBoxes", () => {
   it("gives each part its share of the pay", () => {
-    expect(count(load(250, 125, 0, 125, 1000))).toEqual({ fuelCost: 10, perMileCost: 5, fixedCost: 5, keep: 20 });
+    expect(count(load(200, 100, 0, 200, 1000))).toEqual({ fuelCost: 6, perMileCost: 3, fixedCost: 6, keep: 15 });
   });
 
   it("always fills the trailer, however the shares round", () => {
@@ -18,10 +18,15 @@ describe("splitBoxes", () => {
     }
   });
 
+  it("gives a tiny cost one box and still fills the trailer", () => {
+    const boxes = count(load(5, 5, 5, 5, 3000));
+    expect(boxes).toEqual({ fuelCost: 1, perMileCost: 1, tolls: 1, fixedCost: 1, keep: 26 });
+  });
+
   it("marks the part the pay doesn't cover when the load loses money", () => {
     const { parts, short } = splitBoxes(load(600, 200, 0, 200, 800));
     expect(parts).not.toContain("keep");
-    expect(short).toBe(8); // $200 of the $1,000 in costs
+    expect(short).toBe(6); // $200 of the $1,000 in costs
   });
 
   it("shows at least one uncovered box for a tiny loss", () => {

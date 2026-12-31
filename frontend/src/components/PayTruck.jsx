@@ -27,7 +27,7 @@ function factsFor(part, r, dieselPrice) {
         ["Cost per mile", perMile(r.lines.perMileCost / r.totalMiles)],
       ];
     case "tolls":
-      return [["Load pays you", money(r.lines.grossRevenue)]];
+      return [["Miles, loaded and empty", miles(r.totalMiles)]];
     case "fixedCost":
       return [
         ["Truck tied up", days(r.daysUsed)],
@@ -35,20 +35,20 @@ function factsFor(part, r, dieselPrice) {
       ];
     default:
       return [
-        ["Load pays you", money(r.lines.grossRevenue)],
         ["Board rate", perMile(r.boardRate)],
         [`${r.losesMoney ? "You lose" : "You keep"}, all ${miles(r.totalMiles)}`, perMile(Math.abs(r.profitPerMile))],
       ];
   }
 }
 
-/** lane: "Chester, VA to Atlanta, GA" when both cities are known. A see-through trailer whose boxes are the load's pay. Pick a cost to light up its share. */
+/** lane: "Chester, VA to Atlanta, GA" when both cities are known. A truck whose trailer boxes are the load's pay. Pick a cost to light up its share. */
 export default function PayTruck({ result: r, dieselPrice, lane }) {
   const [part, setPart] = useState("keep");
   const { parts, short } = useMemo(() => splitBoxes(r), [r]);
   const step = PARTS.indexOf(part);
   const uncovered = part === "keep" && r.losesMoney;
-  const isLit = (i) => (uncovered ? i >= BOX_COUNT - short : parts[i] === part);
+  const isShort = (i) => i >= BOX_COUNT - short;
+  const isLit = (i) => (uncovered ? isShort(i) : parts[i] === part);
 
   const amount = part === "keep" ? Math.abs(r.netProfit) : r.lines[part];
   const share = Math.round((amount / r.lines.grossRevenue) * 100);
@@ -61,7 +61,22 @@ export default function PayTruck({ result: r, dieselPrice, lane }) {
           {lane ? `${lane}, ` : r.nickname && `Load ${r.label}, `}
           {miles(r.totalMiles)}, {days(r.daysUsed)}
         </p>
-        <TruckDrawing isLit={isLit} onPick={(i) => parts[i] && setPart(parts[i])} />
+        <dl className={`${styles.stats} num`} aria-live="polite">
+          <div>
+            <dt>Load pays</dt>
+            <dd>{money(r.lines.grossRevenue)}</dd>
+          </div>
+          <div>
+            <dt>{uncovered ? "Not covered" : TITLES[part]}</dt>
+            <dd className={styles.picked}>{money(amount)}</dd>
+          </div>
+          <div>
+            <dt>Share of pay</dt>
+            <dd>{share}%</dd>
+          </div>
+        </dl>
+        <TruckDrawing isLit={isLit} labelFor={(i) => (isShort(i) ? "Short" : TABS[parts[i]])}
+          onPick={(i) => parts[i] && setPart(parts[i])} />
         <div className={styles.steps} role="group" aria-label="Parts of the pay">
           {PARTS.map((p) => (
             <button key={p} type="button" aria-pressed={p === part} onClick={() => setPart(p)}>
@@ -73,12 +88,7 @@ export default function PayTruck({ result: r, dieselPrice, lane }) {
 
       <div className={styles.info}>
         <div className={styles.infoHead}>
-          <div aria-live="polite">
-            <h3>{uncovered ? "Not covered by the pay" : TITLES[part]}</h3>
-            <p className={`${styles.share} num`}>
-              {amount > 0 ? `${money(amount)}, ${share}% of pay` : "None on this load"}
-            </p>
-          </div>
+          <h3>{uncovered ? "Not covered by the pay" : amount > 0 ? "Details" : "None on this load"}</h3>
           <div className={styles.arrows}>
             <button type="button" aria-label="Previous part" disabled={step === 0} onClick={() => setPart(PARTS[step - 1])}>
               <Arrow d="M11 4 6 9l5 5" />
